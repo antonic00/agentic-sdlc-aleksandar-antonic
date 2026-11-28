@@ -108,6 +108,19 @@ def test_nav_be_001_3_s2_given_at_origin_facing_n_when_execute_ffrff_then_2_2_e(
     assert blocked == []
 
 
+def test_nav_be_001_3_s3_given_at_origin_facing_n_when_execute_rrr_then_west():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set()), rover at (0, 0, "N")
+    grid = Grid(width=10, height=10, obstacles=set())
+    rover = Rover(x=0, y=0, direction="N", grid=grid)
+
+    # WHEN rover.execute("RRR") is called
+    final_state, blocked = rover.execute("RRR")
+
+    # THEN the returned final state is (0, 0, "W") and blocked list is empty
+    assert final_state == (0, 0, "W")
+    assert blocked == []
+
+
 def test_nav_infra_001_2_s1_given_in_memory_grid_rover_when_execute_ffrff_then_state():
     # GIVEN a Grid and Rover constructed in memory, no filesystem access
     grid = Grid(width=10, height=10, obstacles=set())
