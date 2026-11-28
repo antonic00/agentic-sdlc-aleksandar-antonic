@@ -1,6 +1,6 @@
 """Tests for the Navigation bounded context (docs/user-stories/navigation.md)."""
 
-from navigation import Rover, turn_right
+from navigation import Rover, turn_left, turn_right
 from terrain import Grid
 
 
@@ -30,6 +30,17 @@ def test_nav_be_001_1_s2_given_north_when_four_right_turns_then_full_cycle():
     assert after_second == "S"
     assert after_third == "W"
     assert after_fourth == "N"
+
+
+def test_nav_be_001_1_s3_given_north_when_turn_left_then_west():
+    # GIVEN the current direction is "N"
+    direction = "N"
+
+    # WHEN turn_left is called
+    result = turn_left(direction)
+
+    # THEN the return value is "W"
+    assert result == "W"
 
 
 def test_nav_infra_001_2_s1_given_in_memory_grid_rover_when_execute_ffrff_then_state():
