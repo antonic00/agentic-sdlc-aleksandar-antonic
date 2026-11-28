@@ -3,8 +3,20 @@ name: CI
 on:
   push:
     branches: [main, 'feature/**', 'fix/**']
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - '.github/workflows/ci.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - '.github/workflows/ci.yml'
 
 permissions:
   contents: read
@@ -17,6 +29,10 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t kata-tests .
+
+      - name: Verify Docker image
+        run: |
+          docker image inspect kata-tests --format 'Image built: {{.Id}}'
 
       - name: Run tests
         run: docker run --rm kata-tests
