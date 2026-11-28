@@ -7,8 +7,11 @@ def turn_right(direction):
     return _RIGHT[direction]
 
 
+_LEFT = {"N": "W", "W": "S", "S": "E", "E": "N"}
+
+
 def turn_left(direction):
-    return "W"
+    return _LEFT[direction]
 
 
 class Rover:
