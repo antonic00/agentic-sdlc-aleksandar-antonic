@@ -49,6 +49,9 @@ Choose how to make the RED test GREEN:
 - **Triangulate:** generalize only when two or more examples (tests) force it. When the next scenario breaks the fake, replace the constant with the general rule.
 - **Obvious Implementation:** when you are sure how to implement it, write the real code directly. If you are surprised by a RED result, fall back to Fake It and take smaller steps.
 - Never write code that the current test does not require.
+- **Minimal means minimal.** Add only the code that the current test executes. Do NOT add functions, classes, methods, branches (`if`/`elif`), lookup-table entries or modules that no existing test needs, even when the user stories or the architecture describe them. Later scenarios will drive them (e.g. obstacle blocking belongs to NAV-STORY-002, edge wrapping to TERRAIN-STORY-001).
+- Before every commit, review `git diff --cached`: every added line must be required by a test that exists now. If not, remove it and run ALL tests again.
+- If a new test is GREEN immediately, say so and explain why; it usually means an earlier step implemented too much.
 
 ## Refactoring Checklist
 
