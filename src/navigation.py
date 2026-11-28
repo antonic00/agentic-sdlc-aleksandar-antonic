@@ -14,6 +14,9 @@ def turn_left(direction):
     return _LEFT[direction]
 
 
+_DELTA = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
+
+
 class Rover:
     def __init__(self, x: int, y: int, direction: str, grid):
         self.x = x
@@ -22,4 +25,13 @@ class Rover:
         self.grid = grid
 
     def execute(self, commands: str):
-        return (2, 2, "E"), []
+        blocked = []
+        for cmd in commands:
+            if cmd == "R":
+                self.direction = turn_right(self.direction)
+            elif cmd == "F":
+                dx, dy = _DELTA[self.direction]
+                tx, ty = self.grid.wrap(self.x + dx, self.y + dy)
+                if self.grid.is_free(tx, ty):
+                    self.x, self.y = tx, ty
+        return (self.x, self.y, self.direction), blocked

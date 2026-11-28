@@ -11,4 +11,4 @@ class Grid:
         return True
 
     def wrap(self, x: int, y: int) -> tuple:
-        return (3, 5)
+        return (x, y)

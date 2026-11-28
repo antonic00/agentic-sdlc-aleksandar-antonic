@@ -82,6 +82,19 @@ def test_nav_be_001_2_s2_given_inside_grid_when_wrap_then_unchanged():
     assert result == (3, 5)
 
 
+def test_nav_be_001_3_s1_given_at_origin_facing_n_when_execute_f_then_moves_north():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set()), rover at (0, 0, "N")
+    grid = Grid(width=10, height=10, obstacles=set())
+    rover = Rover(x=0, y=0, direction="N", grid=grid)
+
+    # WHEN rover.execute("F") is called
+    final_state, blocked = rover.execute("F")
+
+    # THEN the returned final state is (0, 1, "N") and blocked list is empty
+    assert final_state == (0, 1, "N")
+    assert blocked == []
+
+
 def test_nav_infra_001_2_s1_given_in_memory_grid_rover_when_execute_ffrff_then_state():
     # GIVEN a Grid and Rover constructed in memory, no filesystem access
     grid = Grid(width=10, height=10, obstacles=set())
