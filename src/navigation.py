@@ -29,6 +29,8 @@ class Rover:
         for cmd in commands:
             if cmd == "R":
                 self.direction = turn_right(self.direction)
+            elif cmd == "L":
+                self.direction = turn_left(self.direction)
             elif cmd == "F":
                 dx, dy = _DELTA[self.direction]
                 tx, ty = self.grid.wrap(self.x + dx, self.y + dy)
