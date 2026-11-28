@@ -6,3 +6,6 @@ class Grid:
         self.width = width
         self.height = height
         self.obstacles = obstacles
+
+    def is_free(self, x: int, y: int) -> bool:
+        return True
