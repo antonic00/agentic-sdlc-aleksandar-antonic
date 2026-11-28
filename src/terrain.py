@@ -1,0 +1,8 @@
+"""Terrain bounded context: grid dimensions and obstacle positions."""
+
+
+class Grid:
+    def __init__(self, width: int, height: int, obstacles: set):
+        self.width = width
+        self.height = height
+        self.obstacles = obstacles
