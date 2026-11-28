@@ -15,6 +15,23 @@ def test_nav_be_001_1_s1_given_north_when_turn_right_then_east():
     assert result == "E"
 
 
+def test_nav_be_001_1_s2_given_north_when_four_right_turns_then_full_cycle():
+    # GIVEN starting direction "N"
+    direction = "N"
+
+    # WHEN turn_right is applied four times in sequence
+    after_first = turn_right(direction)
+    after_second = turn_right(after_first)
+    after_third = turn_right(after_second)
+    after_fourth = turn_right(after_third)
+
+    # THEN each intermediate result matches E, S, W, N in that order
+    assert after_first == "E"
+    assert after_second == "S"
+    assert after_third == "W"
+    assert after_fourth == "N"
+
+
 def test_nav_infra_001_2_s1_given_in_memory_grid_rover_when_execute_ffrff_then_state():
     # GIVEN a Grid and Rover constructed in memory, no filesystem access
     grid = Grid(width=10, height=10, obstacles=set())

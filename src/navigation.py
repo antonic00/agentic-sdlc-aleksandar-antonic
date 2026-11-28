@@ -1,8 +1,10 @@
 """Navigation bounded context: rover position, heading, turning and moving."""
 
+_RIGHT = {"N": "E", "E": "S", "S": "W", "W": "N"}
+
 
 def turn_right(direction):
-    return "E"
+    return _RIGHT[direction]
 
 
 class Rover:
