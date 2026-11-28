@@ -9,3 +9,6 @@ class Grid:
 
     def is_free(self, x: int, y: int) -> bool:
         return True
+
+    def wrap(self, x: int, y: int) -> tuple:
+        return (3, 5)

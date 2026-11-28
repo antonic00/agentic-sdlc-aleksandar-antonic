@@ -71,6 +71,17 @@ def test_nav_be_001_2_s1_given_empty_obstacles_when_is_free_then_true():
     assert result is True
 
 
+def test_nav_be_001_2_s2_given_inside_grid_when_wrap_then_unchanged():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set())
+    grid = Grid(width=10, height=10, obstacles=set())
+
+    # WHEN grid.wrap(3, 5) is called
+    result = grid.wrap(3, 5)
+
+    # THEN the return value is (3, 5)
+    assert result == (3, 5)
+
+
 def test_nav_infra_001_2_s1_given_in_memory_grid_rover_when_execute_ffrff_then_state():
     # GIVEN a Grid and Rover constructed in memory, no filesystem access
     grid = Grid(width=10, height=10, obstacles=set())
