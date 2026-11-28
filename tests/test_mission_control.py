@@ -14,3 +14,16 @@ def test_nav_story_001_s1_given_0_0_n_when_f_then_0_1_n(tmp_path, capsys):
     # THEN the simulator outputs "0 1 N"
     captured = capsys.readouterr()
     assert captured.out.strip() == "0 1 N"
+
+
+def test_nav_story_001_s2_given_0_0_n_when_ffrff_then_2_2_e(tmp_path, capsys):
+    # GIVEN the rover starts at (0, 0) facing N on a 10x10 obstacle-free grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the command sequence FFRFF is executed
+    mission_control.main(str(input_file))
+
+    # THEN the simulator outputs "2 2 E" and no BLOCKED lines appear
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "2 2 E"
