@@ -11,7 +11,7 @@ class ValidationError(Exception):
 
 
 def _parse(path: str):
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         raw = f.read()
 
     # Strip comment lines and normalise whitespace-only lines to empty,

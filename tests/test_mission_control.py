@@ -636,6 +636,25 @@ def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_
     )
 
 
+def test_mc_be_001_1_s5_given_utf8_bom_when_parse_then_same_result(tmp_path):
+    # GIVEN a file byte-for-byte identical to the three-group file in S2 except
+    #       that it begins with the UTF-8 BOM sequence \xef\xbb\xbf
+    input_file = tmp_path / "mission.txt"
+    input_file.write_bytes(b"\xef\xbb\xbf10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN same result as a file without the BOM
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
 def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
     tmp_path,
 ):
