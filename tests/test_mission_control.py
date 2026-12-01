@@ -3,7 +3,10 @@
 import subprocess
 import sys
 
+import pytest
+
 import mission_control
+from mission_control import ValidationError
 
 
 def test_mc_be_001_1_s1_given_4group_file_when_parse_then_grid_and_rover_state(
@@ -404,3 +407,245 @@ def test_terrain_story_001_s4_given_0_0_w_on_10x10_when_f_then_9_0_w(tmp_path):
     # THEN the simulator outputs "9 0 W" and the process exits with code 0
     assert result.stdout.strip() == "9 0 W"
     assert result.returncode == 0
+
+
+def test_mc_infra_002_2_s1_given_obstacle_outside_grid_when_parse_then_no_domain_obj(
+    tmp_path,
+):
+    # GIVEN an input file whose obstacle section contains a coordinate outside the grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the simulator is run with that file
+    with pytest.raises(Exception) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error is raised (no Grid/Rover constructed),
+    #      stdout is empty, and the message describes the problem
+    assert "obstacle" in str(exc_info.value).lower() or "12" in str(exc_info.value)
+
+
+def test_mc_infra_002_4_s1_given_unknown_cmd_char_when_cli_then_stderr_exit1(
+    tmp_path,
+):
+    # GIVEN an input file with a command string containing an unknown character X
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN exit code 1, stderr contains exactly one line starting with "Error:",
+    #      stdout is empty
+    assert result.returncode == 1
+    assert result.stdout == ""
+    stderr_lines = result.stderr.strip().splitlines()
+    assert len(stderr_lines) == 1
+    assert stderr_lines[0].startswith("Error:")
+
+
+def test_mc_be_002_1_s1_given_2group_file_when_parse_then_validation_error(tmp_path):
+    # GIVEN a file producing only 2 non-comment, non-blank groups after stripping
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n")
+
+    # WHEN the parser processes the file
+    with pytest.raises(ValidationError) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error is raised with a message describing the wrong group count
+    assert "group" in str(exc_info.value).lower()
+
+
+def test_mc_be_002_1_s2_given_obstacle_outside_grid_when_parse_then_exact_msg(
+    tmp_path,
+):
+    # GIVEN a four-group file with a 10x10 grid and obstacle coordinate (12, 4)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the parser processes the file
+    with pytest.raises(ValidationError) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error is raised with the exact message
+    assert (
+        str(exc_info.value) == "obstacle coordinate (12, 4) is outside the grid (10x10)"
+    )
+
+
+def test_mc_be_002_1_s3_given_unknown_cmd_char_when_parse_then_exact_msg(tmp_path):
+    # GIVEN a file with valid grid, valid rover start, and command string "FXL"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN the parser processes the file
+    with pytest.raises(ValidationError) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error with the exact message naming the offending character
+    assert str(exc_info.value) == "unknown command character 'X' in command string"
+
+
+def test_mc_be_002_1_s4_given_rover_on_obstacle_when_parse_then_exact_msg(tmp_path):
+    # GIVEN a four-group file: 10x10 grid, obstacle at (0,0), rover start (0,0,N)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the parser processes the file
+    with pytest.raises(ValidationError) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error with the exact message
+    assert str(exc_info.value) == "rover starting position (0, 0) is an obstacle cell"
+
+
+def test_mc_be_002_2_s1_given_bad_cmd_char_when_main_then_stderr_exit1(
+    tmp_path, capsys
+):
+    # GIVEN main() is called with a path to a file whose command string contains 'X'
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN main() runs
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(str(input_file))
+
+    # THEN stderr receives exactly the error line, stdout is empty, exit code 1
+    #      stdout receives nothing, exit code is 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert (
+        captured.err.strip() == "Error: unknown command character 'X' in command string"
+    )
+    assert captured.out == ""
+
+
+def test_mc_story_002_s1_given_no_cli_arg_when_run_then_stderr_exit1():
+    # GIVEN the simulator is invoked with no CLI arguments
+
+    # WHEN the process starts
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py"],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line matching "Error: <description>",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    stderr_lines = result.stderr.strip().splitlines()
+    assert len(stderr_lines) == 1
+    assert stderr_lines[0].startswith("Error:")
+
+
+def test_mc_story_002_s2_given_2group_file_when_cli_then_stderr_exit1(tmp_path):
+    # GIVEN an input file that contains only two non-comment, non-blank groups
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line matching "Error: <description>",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    stderr_lines = result.stderr.strip().splitlines()
+    assert len(stderr_lines) == 1
+    assert stderr_lines[0].startswith("Error:")
+
+
+def test_mc_story_002_s3_given_obstacle_outside_grid_when_cli_then_exact_stderr(
+    tmp_path,
+):
+    # GIVEN an input file with 10x10 grid and obstacle coordinate (12, 4)
+    #       which is outside [0, 10) x [0, 10)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: obstacle coordinate (12, 4) is outside the grid (10x10)",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: obstacle coordinate (12, 4) is outside the grid (10x10)"
+    )
+
+
+def test_mc_story_002_s4_given_unknown_cmd_char_when_cli_then_exact_stderr(tmp_path):
+    # GIVEN an input file with valid grid, rover start, and command string
+    #       containing the character 'X'
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: unknown command character 'X' in command string",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: unknown command character 'X' in command string"
+    )
+
+
+def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_path):
+    # GIVEN an input file with 10x10 grid, obstacle at (0, 0),
+    #       and rover starting position (0, 0, N)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: rover starting position (0, 0) is an obstacle cell",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: rover starting position (0, 0) is an obstacle cell"
+    )
+
+
+def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
+    # GIVEN main() is called with a valid three-group file: 10x10 grid,
+    #       rover at (0,0,N), commands "RRR"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nRRR\n")
+
+    # WHEN main() runs
+    mission_control.main(str(input_file))
+
+    # THEN stdout receives exactly "0 0 W", stderr receives nothing
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "0 0 W"
+    assert captured.err == ""
