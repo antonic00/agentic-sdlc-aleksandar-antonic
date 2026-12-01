@@ -55,3 +55,16 @@ def test_nav_infra_001_4_s1_given_navigation_py_when_inspected_then_no_io_calls(
     assert "print(" not in source
     assert "open(" not in source
     assert "sys.exit(" not in source
+
+
+def test_nav_infra_002_4_s1_given_nav_terrain_py_when_inspected_then_no_io_calls():
+    # GIVEN the files src/navigation.py and src/terrain.py exist
+    nav_source = pathlib.Path("src/navigation.py").read_text()
+    terrain_source = pathlib.Path("src/terrain.py").read_text()
+
+    # WHEN both files are inspected for I/O call strings
+    # THEN none of those strings appear in either file
+    for source in (nav_source, terrain_source):
+        assert "print(" not in source
+        assert "open(" not in source
+        assert "sys.exit(" not in source
