@@ -68,3 +68,18 @@ def test_nav_story_002_s1_given_obstacle_at_0_2_when_ff_then_blocked_and_final(
     # THEN stdout contains exactly "BLOCKED 0 2 N\n0 1 N"
     captured = capsys.readouterr()
     assert captured.out.strip() == "BLOCKED 0 2 N\n0 1 N"
+
+
+def test_nav_story_002_s2_given_obstacle_at_0_2_when_fff_then_two_blocked_lines(
+    tmp_path, capsys
+):
+    # GIVEN the rover starts at (0, 0) facing N on a 10x10 grid with obstacle at (0, 2)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the command sequence FFF is executed
+    mission_control.main(str(input_file))
+
+    # THEN stdout contains exactly two BLOCKED lines then the final position
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "BLOCKED 0 2 N\nBLOCKED 0 2 N\n0 1 N"
