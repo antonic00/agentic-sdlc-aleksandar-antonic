@@ -124,39 +124,60 @@
 
 ## Infrastructure Sub-Stories
 
-### MC-INFRA-001.1: Dockerfile builds and default CMD runs pytest
+### MC-INFRA-001.1: Dockerfile builds; default CMD runs the simulator on the bundled example; test suite runs explicitly
 **Parent:** MC-STORY-001
-**Architecture references:** §7.2, §7.4, TC-5, QS-9, QS-10
+**Architecture references:** §7.2, §7.3, §7.4, §7.6, ADR-005, QS-9, QS-10, QS-11
 
-The `Dockerfile` based on `python:3.12-slim` must build without error and its default `CMD ["pytest", "tests/"]` must pass once Mission Control integration tests are added to `tests/`.
+Mission Control owns the entry point. The `Dockerfile` based on `python:3.12-slim` sets `WORKDIR /app`, `ENV PYTHONPATH=/app/src`, copies `requirements.txt` (pinning `pytest==9.2.0`), installs it, then copies `src/`, `tests/`, and `examples/`. The default `CMD` is `["python", "src/mission_control.py", "examples/mission.txt"]` (ADR-005). Running `docker run --rm rover` with no arguments executes the simulator on the bundled `examples/mission.txt` and prints the result to stdout; no host files are needed. The test suite runs only via the explicit override `docker run --rm rover pytest tests/` (QS-11).
 
-#### SCENARIO 1: Image builds and pytest passes with Mission Control tests present
+#### SCENARIO 1: Default run prints correct output for the bundled example and exits with code 0
 
 **Scenario ID**: MC-INFRA-001.1-S1
 
 **GIVEN**
-* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` lists only `pytest`, `src/` contains all three modules, and `tests/` includes integration tests for Mission Control
+* The `rover` image has been built from a clean clone using `docker build -t rover .`
+* `examples/mission.txt` describes a 5×5 grid, obstacle at `2 2`, rover at `0 0 N`, commands `FFRFF` (§7.6)
 
 **WHEN**
-* `docker build -t rover .` followed by `docker run --rm rover` is executed
+* `docker run --rm rover` is executed with no additional arguments
 
 **THEN**
-* `docker build` exits with code `0`
-* `docker run` exits with code `0`
+* stdout contains exactly two lines:
+  ```
+  BLOCKED 2 2 E
+  1 2 E
+  ```
+* The process exits with code `0`
+
+---
+
+#### SCENARIO 2: Explicit test command runs all tests and exits with code 0
+
+**Scenario ID**: MC-INFRA-001.1-S2
+
+**GIVEN**
+* The `rover` image has been built successfully
+* `tests/` contains integration tests for Mission Control including tests that call `main()` and capture stdout/stderr
+
+**WHEN**
+* `docker run --rm rover pytest tests/` is executed
+
+**THEN**
+* The command exits with code `0`
 * pytest output reports all tests passed
 
 ---
 
-#### SCENARIO 2: Simulator run via docker run with a mounted input file prints result to stdout
+#### SCENARIO 3: Operator-supplied mission file is run via a bind mount at /data/mission.txt
 
-**Scenario ID**: MC-INFRA-001.1-S2
+**Scenario ID**: MC-INFRA-001.1-S3
 
 **GIVEN**
 * The `rover` image has been built
 * A valid input file `mission.txt` exists in the current directory containing a 10×10 grid, no obstacles, rover at `(0, 0, N)`, and commands `FFRFF`
 
 **WHEN**
-* `docker run --rm -v "$(pwd)/mission.txt:/mission.txt:ro" rover python src/mission_control.py /mission.txt` is executed
+* `docker run --rm -v "$(pwd)/mission.txt:/data/mission.txt:ro" rover python src/mission_control.py /data/mission.txt` is executed (§7.3)
 
 **THEN**
 * The command exits with code `0`
@@ -440,25 +461,25 @@ Not applicable. The Mars Rover Simulator is a command-line application with no w
 
 ## Infrastructure Sub-Stories
 
-### MC-INFRA-002.1: Dockerfile builds and default CMD runs pytest
+### MC-INFRA-002.1: Dockerfile continues to build; test suite passes with invalid-input tests added
 **Parent:** MC-STORY-002
-**Architecture references:** §7.2, §7.4, TC-5, QS-9, QS-10
+**Architecture references:** §7.2, §7.4, §7.6, ADR-005, QS-9, QS-11
 
-The existing `Dockerfile` based on `python:3.12-slim` must continue to build without error and the default `CMD ["pytest", "tests/"]` must pass once invalid-input tests are added to `tests/`.
+The existing `Dockerfile` based on `python:3.12-slim` must continue to build without error after invalid-input tests are added to `tests/`. The test suite runs via the explicit command `docker run --rm rover pytest tests/` (QS-11); the default `docker run --rm rover` still runs the simulator on the bundled example file and is not the test command (ADR-005).
 
 #### SCENARIO 1: Image builds and pytest passes with invalid-input tests present
 
 **Scenario ID**: MC-INFRA-002.1-S1
 
 **GIVEN**
-* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` lists only `pytest`, `src/` contains all three modules, and `tests/` includes tests for all validation error paths
+* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` pins `pytest==9.2.0`, `src/` contains all three modules, `examples/mission.txt` is present, and `tests/` includes tests for all validation error paths
 
 **WHEN**
-* `docker build -t rover .` followed by `docker run --rm rover` is executed
+* `docker build -t rover .` is executed, then `docker run --rm rover pytest tests/` is executed
 
 **THEN**
 * `docker build` exits with code `0`
-* `docker run` exits with code `0`
+* `docker run --rm rover pytest tests/` exits with code `0`
 * pytest output reports all tests passed
 
 ---
