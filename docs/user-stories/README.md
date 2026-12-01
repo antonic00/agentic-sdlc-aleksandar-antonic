@@ -38,13 +38,15 @@ it is already covered by the Deployment INFRA sub-story in every bundle
 
 ## Bundle Progress
 
-| Story ID | Domain file | Status |
-|----------|------------|--------|
-| NAV-STORY-001 | [navigation.md](navigation.md) | ✅ Done |
-| NAV-STORY-002 | [navigation.md](navigation.md) | ✅ Done |
-| MC-STORY-001 | [mission-control.md](mission-control.md) | ✅ Done |
-| TERRAIN-STORY-001 | [terrain.md](terrain.md) | ✅ Done |
-| MC-STORY-002 | [mission-control.md](mission-control.md) | ✅ Done |
+| Story ID | Domain file | Bundle | Implementation |
+|----------|-------------|--------|----------------|
+| NAV-STORY-001 | [navigation.md](navigation.md) | ✅ Written | ✅ Implemented ([#13](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/pull/13)) |
+| NAV-STORY-002 | [navigation.md](navigation.md) | ✅ Written | ✅ Implemented ([#17](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/pull/17)) |
+| MC-STORY-001 | [mission-control.md](mission-control.md) | ✅ Written | ✅ Implemented ([#19](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/pull/19)) |
+| TERRAIN-STORY-001 | [terrain.md](terrain.md) | ✅ Written | ✅ Implemented ([#21](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/pull/21)) |
+| MC-STORY-002 | [mission-control.md](mission-control.md) | ✅ Written | ✅ Implemented ([#23](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/pull/23)) |
+
+INFRA scenarios were regenerated for localhost Docker deployment in Module 6 (ADR-005, PR #15).
 
 ---
 
