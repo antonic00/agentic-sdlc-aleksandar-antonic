@@ -212,6 +212,24 @@ def test_nav_story_002_s4_given_obstacle_at_0_1_when_frf_then_blocked_then_move_
     assert captured.out.strip() == "BLOCKED 0 1 N\n1 0 E"
 
 
+def test_mc_story_001_s2_given_3group_no_obs_when_cli_then_2_2_e(tmp_path):
+    # GIVEN an input file with 10x10 grid, no obstacles, rover at (0,0,N),
+    #       commands FFRFF; file path passed as sole CLI arg
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly "2 2 E" and the process exits with code 0
+    assert result.stdout.strip() == "2 2 E"
+    assert result.returncode == 0
+
+
 def test_mc_story_001_s1_given_4group_file_with_obs_when_cli_then_2_2_e(tmp_path):
     # GIVEN an input file with 10x10 grid, obstacles at (2,4) and (3,7),
     #       rover at (0,0,N), commands FFRFF; file path passed as sole CLI arg
