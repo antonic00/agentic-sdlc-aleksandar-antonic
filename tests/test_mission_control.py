@@ -410,19 +410,30 @@ def test_terrain_story_001_s4_given_0_0_w_on_10x10_when_f_then_9_0_w(tmp_path):
 
 
 def test_mc_infra_002_2_s1_given_obstacle_outside_grid_when_parse_then_no_domain_obj(
-    tmp_path,
+    tmp_path, monkeypatch
 ):
     # GIVEN an input file whose obstacle section contains a coordinate outside the grid
     input_file = tmp_path / "mission.txt"
     input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
 
+    # Stubs that fail the test if Grid or Rover is ever constructed
+    def _grid_stub(*args, **kwargs):
+        raise AssertionError("Grid was constructed but should not have been")
+
+    def _rover_stub(*args, **kwargs):
+        raise AssertionError("Rover was constructed but should not have been")
+
+    monkeypatch.setattr(mission_control, "Grid", _grid_stub)
+    monkeypatch.setattr(mission_control, "Rover", _rover_stub)
+
     # WHEN the simulator is run with that file
-    with pytest.raises(Exception) as exc_info:
+    with pytest.raises(ValidationError) as exc_info:
         mission_control._parse(str(input_file))
 
-    # THEN a validation error is raised (no Grid/Rover constructed),
-    #      stdout is empty, and the message describes the problem
-    assert "obstacle" in str(exc_info.value).lower() or "12" in str(exc_info.value)
+    # THEN a ValidationError is raised (not a bare Exception),
+    #      the message describes the problem,
+    #      and no Grid or Rover instance was constructed
+    assert "12" in str(exc_info.value)
 
 
 def test_mc_infra_002_4_s1_given_unknown_cmd_char_when_cli_then_stderr_exit1(
@@ -634,6 +645,284 @@ def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_
     assert result.stderr.strip() == (
         "Error: rover starting position (0, 0) is an obstacle cell"
     )
+
+
+def test_mc_be_002_1_s10_given_single_int_obstacle_line_when_parse_then_error(
+    tmp_path,
+):
+    # GIVEN a four-group file with valid 10x10 grid and obstacle section
+    #       whose first line is "2" (a single integer, not a coordinate pair)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message "obstacle line must be two integers, got '2'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("obstacle line must be two integers, got '2'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s9_given_zero_grid_dims_when_parse_then_error(tmp_path):
+    # GIVEN a file whose first data group is the single line "0 0"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("0 0\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "grid width and height must be positive integers, got (0, 0)"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("grid width and height must be positive integers, got (0, 0)"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s8_given_three_num_grid_line_when_parse_then_error(tmp_path):
+    # GIVEN a file whose first data group is the single line "5 5 5"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("5 5 5\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message "grid line must be two positive integers,
+    #      got '5 5 5'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("grid line must be two positive integers, got '5 5 5'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s7_given_non_int_grid_line_when_parse_then_error(tmp_path):
+    # GIVEN a file whose first data group is the single line "a b"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("a b\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message "grid line must be two positive integers,
+    #      got 'a b'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("grid line must be two positive integers, got 'a b'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s6_given_empty_file_when_parse_then_group_count_error(tmp_path):
+    # GIVEN a file whose every line is either blank or starts with '#',
+    #       so stripping produces zero groups
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("# only a comment\n\n# another comment\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message "expected 3 or 4 groups, got 0"
+    with pytest.raises(
+        ValidationError, match=re.escape("expected 3 or 4 groups, got 0")
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_001_1_s5_given_utf8_bom_when_parse_then_same_result(tmp_path):
+    # GIVEN a file byte-for-byte identical to the three-group file in S2 except
+    #       that it begins with the UTF-8 BOM sequence \xef\xbb\xbf
+    input_file = tmp_path / "mission.txt"
+    input_file.write_bytes(b"\xef\xbb\xbf10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN same result as a file without the BOM
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
+def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
+    tmp_path,
+):
+    # GIVEN a file identical to the three-group file in S2 except that one or more
+    #       group-separator lines contain only spaces or tab characters
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n   \n0 0 N\n\t\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN same result as if the separator lines were completely empty
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
+def test_mc_story_002_s7_given_rover_dir_x_when_cli_then_exact_stderr(tmp_path):
+    # GIVEN an input file with valid 10x10 grid, no obstacles, and rover section "0 0 X"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 X\n\nFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: rover direction must be one of N, S, E, W, got 'X'",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: rover direction must be one of N, S, E, W, got 'X'"
+    )
+
+
+def test_mc_story_002_s6_given_nonexistent_file_when_cli_then_exact_stderr():
+    # GIVEN the simulator is invoked with a CLI argument 'missions/nonexistent.txt'
+    #       that does not exist on the filesystem
+
+    # WHEN the process starts and main() attempts to open the file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", "missions/nonexistent.txt"],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: input file not found: 'missions/nonexistent.txt'",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: input file not found: 'missions/nonexistent.txt'"
+    )
+
+
+def test_mc_be_002_1_s5_given_nonexistent_file_when_main_then_stderr_exit1(capsys):
+    # GIVEN main() is called with a path 'missions/nonexistent.txt' that does not exist
+    path = "missions/nonexistent.txt"
+
+    # WHEN main() attempts to open the file
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(path)
+
+    # THEN a validation error is caught; stderr has the exact line,
+    #      stdout is empty, and exit code is 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert captured.err.strip() == (
+        "Error: input file not found: 'missions/nonexistent.txt'"
+    )
+    assert captured.out == ""
+
+
+def test_mc_be_002_1_s13_given_rover_outside_grid_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with 5x5 grid and rover section line "7 7 N"
+    #       (position (7, 7) is outside [0, 5) x [0, 5))
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("5 5\n\n7 7 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message
+    #      "rover starting position (7, 7) is outside the grid (5x5)"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover starting position (7, 7) is outside the grid (5x5)"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s12_given_rover_dir_x_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with valid 10x10 grid and rover section line "0 0 X"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 X\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message
+    #      "rover direction must be one of N, S, E, W, got 'X'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover direction must be one of N, S, E, W, got 'X'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s11_given_rover_line_missing_dir_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with valid 10x10 grid and rover section line "0 0"
+    #       (missing the direction character)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message
+    #      "rover line must be two integers and a direction, got '0 0'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover line must be two integers and a direction, got '0 0'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s14_given_non_int_obstacle_tokens_when_parse_then_error(
+    tmp_path,
+):
+    # GIVEN a four-group file with valid 10x10 grid and obstacle section
+    #       whose first line is "x y" (two tokens that are not integers)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\nx y\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "obstacle line must be two integers, got 'x y'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("obstacle line must be two integers, got 'x y'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
+def test_mc_be_002_1_s15_given_non_int_rover_coords_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with valid 10x10 grid and rover section
+    #       whose line is "a b N" (coordinate tokens that are not integers)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\na b N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "rover line must be two integers and a direction, got 'a b N'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover line must be two integers and a direction, got 'a b N'"),
+    ):
+        mission_control._parse(str(input_file))
 
 
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
