@@ -76,21 +76,21 @@
 
 ## Infrastructure Sub-Stories
 
-### NAV-INFRA-001.1: Dockerfile builds and default CMD runs pytest
+### NAV-INFRA-001.1: Dockerfile builds; default CMD runs the simulator; test suite runs explicitly
 **Parent:** NAV-STORY-001
-**Architecture references:** §7.2, §7.4, TC-5, QS-9, QS-10
+**Architecture references:** §7.2, §7.3, §7.4, §7.6, ADR-005, QS-9, QS-11
 
-Create a `Dockerfile` based on `python:3.12-slim`. It copies `requirements.txt` and installs it (pytest only, per ADR-001), then copies `src/` and `tests/`, and sets `CMD ["pytest", "tests/"]`. The image must build without error and the default `CMD` must execute the full test suite successfully.
+Create a `Dockerfile` based on `python:3.12-slim` (§7.2). It sets `WORKDIR /app` and `ENV PYTHONPATH=/app/src`, copies `requirements.txt` (pinning `pytest==9.2.0`, §7.6) and installs it, then copies `src/`, `tests/`, and `examples/`. The default `CMD` is `["python", "src/mission_control.py", "examples/mission.txt"]` (ADR-005); it runs the simulator on the bundled example file. No host files need to be mounted for the default run. The test suite is not the default; it runs only when invoked explicitly via `docker run --rm rover pytest tests/` (QS-11).
 
 #### SCENARIO 1: Image builds without error
 
 **Scenario ID**: NAV-INFRA-001.1-S1
 
 **GIVEN**
-* The workspace contains a `Dockerfile` with base image `python:3.12-slim`, a `requirements.txt` listing only `pytest`, `src/navigation.py`, `src/terrain.py`, and a `tests/` directory with at least one test
+* The workspace contains a `Dockerfile` with base image `python:3.12-slim`, a `requirements.txt` pinning `pytest==9.2.0`, `src/navigation.py`, `src/terrain.py`, `src/mission_control.py`, `examples/mission.txt`, and a `tests/` directory with at least one test
 
 **WHEN**
-* `docker build -t rover .` is executed
+* `docker build -t rover .` is executed on a machine with only Git and Docker installed
 
 **THEN**
 * The command exits with code `0`
@@ -98,7 +98,7 @@ Create a `Dockerfile` based on `python:3.12-slim`. It copies `requirements.txt` 
 
 ---
 
-#### SCENARIO 2: Default CMD runs the full pytest suite
+#### SCENARIO 2: Explicit test command runs the full pytest suite
 
 **Scenario ID**: NAV-INFRA-001.1-S2
 
@@ -107,11 +107,28 @@ Create a `Dockerfile` based on `python:3.12-slim`. It copies `requirements.txt` 
 * `tests/` contains passing pytest tests for `Rover` and `Grid`
 
 **WHEN**
-* `docker run --rm rover` is executed (default CMD)
+* `docker run --rm rover pytest tests/` is executed
 
 **THEN**
 * The command exits with code `0`
-* pytest output is visible on stdout confirming the number of tests passed
+* pytest output reports all tests passed
+
+---
+
+#### SCENARIO 3: Repository contains the three portability files required by §7.6
+
+**Scenario ID**: NAV-INFRA-001.1-S3
+
+**GIVEN**
+* The repository has been cloned from version control
+
+**WHEN**
+* The root of the repository is inspected for `.dockerignore`, `.gitattributes`, and `requirements.txt`
+
+**THEN**
+* `.dockerignore` exists and excludes `.git` from the build context
+* `.gitattributes` contains the line `* text=auto eol=lf`
+* `requirements.txt` contains exactly `pytest==9.2.0` and no other packages
 
 ---
 
@@ -448,25 +465,25 @@ Not applicable. The Mars Rover Simulator is a command-line application with no w
 
 ## Infrastructure Sub-Stories
 
-### NAV-INFRA-002.1: Dockerfile builds and default CMD runs pytest
+### NAV-INFRA-002.1: Dockerfile continues to build; test suite passes with obstacle tests added
 **Parent:** NAV-STORY-002
-**Architecture references:** §7.2, §7.4, TC-5, QS-9, QS-10
+**Architecture references:** §7.2, §7.4, §7.6, ADR-005, QS-9, QS-11
 
-The `Dockerfile` from NAV-INFRA-001.1 must continue to build without error and the default `CMD ["pytest", "tests/"]` must pass after obstacle-handling tests are added to `tests/`.
+The `Dockerfile` from NAV-INFRA-001.1 must continue to build without error after obstacle-handling tests are added to `tests/`. The test suite runs via the explicit command `docker run --rm rover pytest tests/` (QS-11); the default `docker run --rm rover` still executes the simulator on the bundled example file (ADR-005).
 
 #### SCENARIO 1: Image builds and pytest passes with obstacle tests present
 
 **Scenario ID**: NAV-INFRA-002.1-S1
 
 **GIVEN**
-* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` lists only `pytest`, and `tests/` contains both clear-grid and obstacle tests
+* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` pins `pytest==9.2.0`, and `tests/` contains both clear-grid and obstacle tests
 
 **WHEN**
-* `docker build -t rover .` followed by `docker run --rm rover` is executed
+* `docker build -t rover .` is executed, then `docker run --rm rover pytest tests/` is executed
 
 **THEN**
 * `docker build` exits with code `0`
-* `docker run` exits with code `0`
+* `docker run --rm rover pytest tests/` exits with code `0`
 * pytest output reports all tests passed
 
 ---

@@ -79,25 +79,25 @@
 
 ## Infrastructure Sub-Stories
 
-### TERRAIN-INFRA-001.1: Dockerfile builds and default CMD runs pytest
+### TERRAIN-INFRA-001.1: Dockerfile continues to build; test suite passes with edge-wrapping tests added
 **Parent:** TERRAIN-STORY-001
-**Architecture references:** §7.2, §7.4, TC-5, QS-9, QS-10
+**Architecture references:** §7.2, §7.4, §7.6, ADR-005, QS-9, QS-11
 
-The existing `Dockerfile` based on `python:3.12-slim` must continue to build without error and the default `CMD ["pytest", "tests/"]` must pass once edge-wrapping tests are added to `tests/`.
+The existing `Dockerfile` based on `python:3.12-slim` must continue to build without error after edge-wrapping tests are added to `tests/`. The test suite runs via the explicit command `docker run --rm rover pytest tests/` (QS-11); the default `docker run --rm rover` executes the simulator on the bundled `examples/mission.txt` and is not the test command (ADR-005).
 
 #### SCENARIO 1: Image builds and pytest passes with edge-wrapping tests present
 
 **Scenario ID**: TERRAIN-INFRA-001.1-S1
 
 **GIVEN**
-* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` lists only `pytest`, `src/` contains all three modules, and `tests/` includes tests for `Grid.wrap()` and rover edge-crossing behaviour
+* The `Dockerfile` based on `python:3.12-slim` exists, `requirements.txt` pins `pytest==9.2.0`, `src/` contains all three modules, `examples/mission.txt` is present, and `tests/` includes tests for `Grid.wrap()` and rover edge-crossing behaviour
 
 **WHEN**
-* `docker build -t rover .` followed by `docker run --rm rover` is executed
+* `docker build -t rover .` is executed, then `docker run --rm rover pytest tests/` is executed
 
 **THEN**
 * `docker build` exits with code `0`
-* `docker run` exits with code `0`
+* `docker run --rm rover pytest tests/` exits with code `0`
 * pytest output reports all tests passed
 
 ---

@@ -86,7 +86,7 @@ directly from the bounded-context structure:
 
 No test requires a Docker container or a subprocess call. The full suite runs
 with `pytest tests/` on any machine with Python 3.12 and pytest installed, and
-inside the Docker image via the default `CMD`.
+inside the Docker image via `docker run --rm rover pytest tests/`.
 
 Tests are written one at a time following TDD (Module 5). Test names are
 sentences that describe behavior and include the Story ID and Scenario ID from

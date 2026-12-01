@@ -24,7 +24,7 @@ obstacle positions, rover starting state, command sequence) and read the
 output. They interact with the system through the shell:
 
 ```
-docker run --rm -v $(pwd)/mission.txt:/mission.txt rover /mission.txt
+docker run --rm -v "$(pwd)/mission.txt:/data/mission.txt:ro" rover python src/mission_control.py /data/mission.txt
 ```
 
 There are no other human actors and no automated systems that call the

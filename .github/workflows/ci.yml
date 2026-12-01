@@ -35,4 +35,4 @@ jobs:
           docker image inspect kata-tests --format 'Image built: {{.Id}}'
 
       - name: Run tests
-        run: docker run --rm kata-tests
+        run: docker run --rm kata-tests pytest tests/ -v --tb=short
