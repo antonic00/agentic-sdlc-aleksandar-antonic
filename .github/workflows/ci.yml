@@ -10,6 +10,8 @@ on:
       - 'requirements.txt'
       - 'examples/**'
       - '.github/workflows/ci.yml'
+      - '.dockerignore'
+      - '.gitattributes'
   pull_request:
     branches: [main]
     paths:
@@ -19,6 +21,8 @@ on:
       - 'requirements.txt'
       - 'examples/**'
       - '.github/workflows/ci.yml'
+      - '.dockerignore'
+      - '.gitattributes'
 
 permissions:
   contents: read
