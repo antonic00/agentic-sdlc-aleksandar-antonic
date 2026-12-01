@@ -762,6 +762,23 @@ def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
     assert commands == "FFRFF"
 
 
+def test_mc_be_002_1_s12_given_rover_dir_x_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with valid 10x10 grid and rover section line "0 0 X"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 X\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message
+    #      "rover direction must be one of N, S, E, W, got 'X'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover direction must be one of N, S, E, W, got 'X'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_1_s11_given_rover_line_missing_dir_when_parse_then_error(tmp_path):
     # GIVEN a three-group file with valid 10x10 grid and rover section line "0 0"
     #       (missing the direction character)

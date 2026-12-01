@@ -74,6 +74,10 @@ def _parse(path: str):
             f"rover line must be two integers and a direction, got '{rover_line}'"
         )
     x, y, direction = int(rover_parts[0]), int(rover_parts[1]), rover_parts[2]
+    if direction not in {"N", "S", "E", "W"}:
+        raise ValidationError(
+            f"rover direction must be one of N, S, E, W, got '{direction}'"
+        )
     if (x, y) in obstacles:
         raise ValidationError(f"rover starting position ({x}, {y}) is an obstacle cell")
     for ch in commands:
