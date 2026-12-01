@@ -636,6 +636,23 @@ def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_
     )
 
 
+def test_mc_be_002_1_s9_given_zero_grid_dims_when_parse_then_error(tmp_path):
+    # GIVEN a file whose first data group is the single line "0 0"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("0 0\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "grid width and height must be positive integers, got (0, 0)"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("grid width and height must be positive integers, got (0, 0)"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_1_s8_given_three_num_grid_line_when_parse_then_error(tmp_path):
     # GIVEN a file whose first data group is the single line "5 5 5"
     import re

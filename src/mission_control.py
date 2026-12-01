@@ -39,6 +39,10 @@ def _parse(path: str):
         raise ValidationError(
             f"grid line must be two positive integers, got '{grid_line}'"
         ) from err
+    if width <= 0 or height <= 0:
+        raise ValidationError(
+            f"grid width and height must be positive integers, got ({width}, {height})"
+        )
 
     if len(groups) == 4:
         # Four-group form: grid, obstacles, rover start, commands
