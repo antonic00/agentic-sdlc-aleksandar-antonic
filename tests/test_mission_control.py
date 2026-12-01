@@ -84,6 +84,22 @@ def test_mc_be_001_2_s1_given_clear_grid_when_main_then_single_output_line(
     assert len(captured.out.strip().splitlines()) == 1
 
 
+def test_mc_be_001_2_s2_given_obstacle_when_main_then_blocked_before_final(
+    tmp_path, capsys
+):
+    # GIVEN parsed input: Grid(10,10,{(0,2)}), rover start (0,0,"N"), commands "FFF"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN main() runs the simulation and formats the output
+    mission_control.main(str(input_file))
+
+    # THEN stdout contains exactly three lines in order:
+    #      "BLOCKED 0 2 N", "BLOCKED 0 2 N", "0 1 N"
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "BLOCKED 0 2 N\nBLOCKED 0 2 N\n0 1 N"
+
+
 def test_nav_story_001_s1_given_0_0_n_when_f_then_0_1_n(tmp_path, capsys):
     # GIVEN the rover starts at (0, 0) facing N on a 10x10 obstacle-free grid
     input_file = tmp_path / "mission.txt"
