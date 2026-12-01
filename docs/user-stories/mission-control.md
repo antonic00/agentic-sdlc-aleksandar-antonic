@@ -829,6 +829,38 @@ Implement all structural validation checks inside the parser in `src/mission_con
 
 ---
 
+#### SCENARIO 14: Obstacle line with two non-integer tokens raises an error naming the offending value
+
+**Scenario ID**: MC-BE-002.1-S14
+
+**GIVEN**
+* A four-group file with a valid 10×10 grid and an obstacle section whose first line is `x y` (two tokens that are not integers)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `obstacle line must be two integers, got 'x y'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 15: Rover line with non-integer coordinate tokens raises an error naming the offending value
+
+**Scenario ID**: MC-BE-002.1-S15
+
+**GIVEN**
+* A three-group file with a valid 10×10 grid and a rover section whose line is `a b N` (coordinate tokens that are not integers)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `rover line must be two integers and a direction, got 'a b N'`
+* No `Grid` or `Rover` is constructed
+
+---
+
 ### MC-BE-002.2: Catch validation errors in main() and write to stderr with exit code 1
 **Parent:** MC-STORY-002
 **Architecture references:** §5.2 Mission Control component, §6.3 Runtime Scenario, §8.1 Input Validation, §8.2 Error Handling and Exit Codes, ADR-003
