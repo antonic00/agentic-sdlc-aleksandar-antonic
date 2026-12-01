@@ -1,5 +1,8 @@
 """E2E tests for Mission Control (docs/user-stories/mission-control.md)."""
 
+import subprocess
+import sys
+
 import mission_control
 
 
@@ -113,3 +116,25 @@ def test_nav_story_002_s4_given_obstacle_at_0_1_when_frf_then_blocked_then_move_
     # THEN stdout contains "BLOCKED 0 1 N" then "1 0 E"
     captured = capsys.readouterr()
     assert captured.out.strip() == "BLOCKED 0 1 N\n1 0 E"
+
+
+def test_mc_infra_001_2_s1_given_valid_file_when_cli_runs_then_no_new_files(
+    tmp_path,
+):
+    # GIVEN a valid three-group input file exists in a fresh tmp directory
+    mission_file = tmp_path / "mission.txt"
+    mission_file.write_text("10 10\n\n0 0 N\n\nFFFFF\n")
+    mc_path = "/app/src/mission_control.py"
+
+    # WHEN the CLI is run from that directory with the absolute path
+    result = subprocess.run(  # nosec B603
+        [sys.executable, mc_path, str(mission_file)],
+        capture_output=True,
+        text=True,
+        cwd=str(tmp_path),
+    )
+
+    # THEN exit code is 0 and directory contents are exactly the input file
+    assert result.returncode == 0
+    contents = list(tmp_path.iterdir())
+    assert contents == [mission_file]
