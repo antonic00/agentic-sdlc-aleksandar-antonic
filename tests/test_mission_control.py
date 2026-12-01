@@ -762,6 +762,24 @@ def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
     assert commands == "FFRFF"
 
 
+def test_mc_be_002_1_s5_given_nonexistent_file_when_main_then_stderr_exit1(capsys):
+    # GIVEN main() is called with a path 'missions/nonexistent.txt' that does not exist
+    path = "missions/nonexistent.txt"
+
+    # WHEN main() attempts to open the file
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(path)
+
+    # THEN a validation error is caught; stderr has the exact line,
+    #      stdout is empty, and exit code is 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert captured.err.strip() == (
+        "Error: input file not found: 'missions/nonexistent.txt'"
+    )
+    assert captured.out == ""
+
+
 def test_mc_be_002_1_s13_given_rover_outside_grid_when_parse_then_error(tmp_path):
     # GIVEN a three-group file with 5x5 grid and rover section line "7 7 N"
     #       (position (7, 7) is outside [0, 5) x [0, 5))

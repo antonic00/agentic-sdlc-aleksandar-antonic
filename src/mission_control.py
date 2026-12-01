@@ -94,6 +94,9 @@ def _parse(path: str):
 def main(path: str) -> None:
     try:
         grid, x, y, direction, commands = _parse(path)
+    except FileNotFoundError:
+        print(f"Error: input file not found: '{path}'", file=sys.stderr)
+        sys.exit(1)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
