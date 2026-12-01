@@ -1,7 +1,5 @@
 # Navigation — Story Bundles
 
----
-
 # NAV-STORY-001: Move the rover on an obstacle-free grid
 
 **Priority:** CORE

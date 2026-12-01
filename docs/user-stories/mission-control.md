@@ -1,7 +1,5 @@
 # Mission Control — Story Bundles
 
----
-
 # MC-STORY-001: Submit a mission via an input file and read the result on stdout
 
 **Priority:** CORE

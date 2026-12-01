@@ -1,7 +1,5 @@
 # Terrain — Story Bundles
 
----
-
 # TERRAIN-STORY-001: Navigate the rover across grid edges
 
 **Priority:** SUPPORTING
