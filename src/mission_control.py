@@ -4,6 +4,10 @@ from navigation import Rover
 from terrain import Grid
 
 
+class ValidationError(Exception):
+    """Raised when the input file contains invalid data."""
+
+
 def _parse(path: str):
     with open(path) as f:
         raw = f.read()
@@ -20,7 +24,13 @@ def _parse(path: str):
         obstacles = set()
         for line in groups[1].splitlines():
             ox, oy = line.split()
-            obstacles.add((int(ox), int(oy)))
+            ox, oy = int(ox), int(oy)
+            if not (0 <= ox < width and 0 <= oy < height):
+                raise ValidationError(
+                    f"obstacle coordinate ({ox}, {oy}) is outside the grid "
+                    f"({width}x{height})"
+                )
+            obstacles.add((ox, oy))
         rover_parts = groups[2].split()
         commands = groups[3].strip()
     else:

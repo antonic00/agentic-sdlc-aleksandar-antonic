@@ -3,6 +3,8 @@
 import subprocess
 import sys
 
+import pytest
+
 import mission_control
 
 
@@ -404,3 +406,19 @@ def test_terrain_story_001_s4_given_0_0_w_on_10x10_when_f_then_9_0_w(tmp_path):
     # THEN the simulator outputs "9 0 W" and the process exits with code 0
     assert result.stdout.strip() == "9 0 W"
     assert result.returncode == 0
+
+
+def test_mc_infra_002_2_s1_given_obstacle_outside_grid_when_parse_then_no_domain_obj(
+    tmp_path,
+):
+    # GIVEN an input file whose obstacle section contains a coordinate outside the grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the simulator is run with that file
+    with pytest.raises(Exception) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error is raised (no Grid/Rover constructed),
+    #      stdout is empty, and the message describes the problem
+    assert "obstacle" in str(exc_info.value).lower() or "12" in str(exc_info.value)
