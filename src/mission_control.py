@@ -40,3 +40,9 @@ def main(path: str) -> None:
     for bx, by, bd in blocked:
         print(f"BLOCKED {bx} {by} {bd}")
     print(f"{fx} {fy} {fd}")
+
+
+if __name__ == "__main__":
+    import sys
+
+    main(sys.argv[1])
