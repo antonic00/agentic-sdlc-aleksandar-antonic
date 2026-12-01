@@ -590,6 +590,29 @@ def test_mc_story_002_s3_given_obstacle_outside_grid_when_cli_then_exact_stderr(
     )
 
 
+def test_mc_story_002_s4_given_unknown_cmd_char_when_cli_then_exact_stderr(tmp_path):
+    # GIVEN an input file with valid grid, rover start, and command string
+    #       containing the character 'X'
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: unknown command character 'X' in command string",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: unknown command character 'X' in command string"
+    )
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
