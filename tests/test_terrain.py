@@ -1,4 +1,4 @@
-"""Tests for the Terrain bounded context (docs/user-stories/navigation.md)."""
+"""Tests for the Terrain bounded context (docs/user-stories/terrain.md)."""
 
 from terrain import Grid
 
@@ -23,3 +23,14 @@ def test_nav_be_002_1_s2_given_adjacent_to_obstacle_when_is_free_then_true():
 
     # THEN the return value is True
     assert result is True
+
+
+def test_terrain_be_001_1_s1_given_10x10_when_wrap_0_10_then_0_0():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set())
+    grid = Grid(width=10, height=10, obstacles=set())
+
+    # WHEN grid.wrap(0, 10) is called
+    result = grid.wrap(0, 10)
+
+    # THEN the return value is (0, 0)
+    assert result == (0, 0)
