@@ -53,7 +53,12 @@ def _parse(path: str):
                 raise ValidationError(
                     f"obstacle line must be two integers, got '{line}'"
                 )
-            ox, oy = int(obs_parts[0]), int(obs_parts[1])
+            try:
+                ox, oy = int(obs_parts[0]), int(obs_parts[1])
+            except ValueError as err:
+                raise ValidationError(
+                    f"obstacle line must be two integers, got '{line}'"
+                ) from err
             if not (0 <= ox < width and 0 <= oy < height):
                 raise ValidationError(
                     f"obstacle coordinate ({ox}, {oy}) is outside the grid "

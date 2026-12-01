@@ -887,6 +887,26 @@ def test_mc_be_002_1_s11_given_rover_line_missing_dir_when_parse_then_error(tmp_
         mission_control._parse(str(input_file))
 
 
+def test_mc_be_002_1_s14_given_non_int_obstacle_tokens_when_parse_then_error(
+    tmp_path,
+):
+    # GIVEN a four-group file with valid 10x10 grid and obstacle section
+    #       whose first line is "x y" (two tokens that are not integers)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\nx y\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "obstacle line must be two integers, got 'x y'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("obstacle line must be two integers, got 'x y'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
