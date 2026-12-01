@@ -212,6 +212,27 @@ def test_nav_story_002_s4_given_obstacle_at_0_1_when_frf_then_blocked_then_move_
     assert captured.out.strip() == "BLOCKED 0 1 N\n1 0 E"
 
 
+def test_mc_story_001_s4_given_blocked_moves_when_cli_then_blocked_then_final(
+    tmp_path,
+):
+    # GIVEN an input file with 10x10 grid, obstacle at (0,2), rover at (0,0,N),
+    #       commands FFF; file path passed as sole CLI arg
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly the BLOCKED lines then the final position,
+    #      and the process exits with code 0
+    assert result.stdout.strip() == "BLOCKED 0 2 N\nBLOCKED 0 2 N\n0 1 N"
+    assert result.returncode == 0
+
+
 def test_mc_story_001_s3_given_file_with_comments_when_cli_then_0_0_w(tmp_path):
     # GIVEN an input file containing comment lines interspersed among data lines:
     #       "# grid size", "10 10", "# rover start", "0 0 N", "# commands", "RRR"
