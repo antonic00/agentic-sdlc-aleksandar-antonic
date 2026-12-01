@@ -762,6 +762,27 @@ def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
     assert commands == "FFRFF"
 
 
+def test_mc_story_002_s6_given_nonexistent_file_when_cli_then_exact_stderr():
+    # GIVEN the simulator is invoked with a CLI argument 'missions/nonexistent.txt'
+    #       that does not exist on the filesystem
+
+    # WHEN the process starts and main() attempts to open the file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", "missions/nonexistent.txt"],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: input file not found: 'missions/nonexistent.txt'",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: input file not found: 'missions/nonexistent.txt'"
+    )
+
+
 def test_mc_be_002_1_s5_given_nonexistent_file_when_main_then_stderr_exit1(capsys):
     # GIVEN main() is called with a path 'missions/nonexistent.txt' that does not exist
     path = "missions/nonexistent.txt"
