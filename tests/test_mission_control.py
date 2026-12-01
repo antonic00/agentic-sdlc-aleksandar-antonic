@@ -410,19 +410,30 @@ def test_terrain_story_001_s4_given_0_0_w_on_10x10_when_f_then_9_0_w(tmp_path):
 
 
 def test_mc_infra_002_2_s1_given_obstacle_outside_grid_when_parse_then_no_domain_obj(
-    tmp_path,
+    tmp_path, monkeypatch
 ):
     # GIVEN an input file whose obstacle section contains a coordinate outside the grid
     input_file = tmp_path / "mission.txt"
     input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
 
+    # Stubs that fail the test if Grid or Rover is ever constructed
+    def _grid_stub(*args, **kwargs):
+        raise AssertionError("Grid was constructed but should not have been")
+
+    def _rover_stub(*args, **kwargs):
+        raise AssertionError("Rover was constructed but should not have been")
+
+    monkeypatch.setattr(mission_control, "Grid", _grid_stub)
+    monkeypatch.setattr(mission_control, "Rover", _rover_stub)
+
     # WHEN the simulator is run with that file
-    with pytest.raises(Exception) as exc_info:
+    with pytest.raises(ValidationError) as exc_info:
         mission_control._parse(str(input_file))
 
-    # THEN a validation error is raised (no Grid/Rover constructed),
-    #      stdout is empty, and the message describes the problem
-    assert "obstacle" in str(exc_info.value).lower() or "12" in str(exc_info.value)
+    # THEN a ValidationError is raised (not a bare Exception),
+    #      the message describes the problem,
+    #      and no Grid or Rover instance was constructed
+    assert "12" in str(exc_info.value)
 
 
 def test_mc_infra_002_4_s1_given_unknown_cmd_char_when_cli_then_stderr_exit1(
