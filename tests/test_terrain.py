@@ -34,3 +34,14 @@ def test_terrain_be_001_1_s1_given_10x10_when_wrap_0_10_then_0_0():
 
     # THEN the return value is (0, 0)
     assert result == (0, 0)
+
+
+def test_terrain_be_001_1_s2_given_10x10_when_wrap_0_neg1_then_0_9():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set())
+    grid = Grid(width=10, height=10, obstacles=set())
+
+    # WHEN grid.wrap(0, -1) is called
+    result = grid.wrap(0, -1)
+
+    # THEN the return value is (0, 9)
+    assert result == (0, 9)
