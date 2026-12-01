@@ -370,3 +370,20 @@ def test_terrain_story_001_s2_given_0_0_s_on_10x10_when_f_then_0_9_s(tmp_path):
     # THEN the simulator outputs "0 9 S" and the process exits with code 0
     assert result.stdout.strip() == "0 9 S"
     assert result.returncode == 0
+
+
+def test_terrain_story_001_s3_given_9_0_e_on_10x10_when_f_then_0_0_e(tmp_path):
+    # GIVEN the rover starts at (9, 0) facing E on a 10x10 obstacle-free grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n9 0 E\n\nF\n")
+
+    # WHEN the command sequence F is executed
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN the simulator outputs "0 0 E" and the process exits with code 0
+    assert result.stdout.strip() == "0 0 E"
+    assert result.returncode == 0
