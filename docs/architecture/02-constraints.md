@@ -34,4 +34,4 @@
 |------|------------|
 | CV-1 | Coordinate origin (0, 0) is the bottom-left corner of the grid. x increases eastward; y increases northward. |
 | CV-2 | Grid edges wrap (toroidal topology): moving north off y = grid_height−1 arrives at y = 0, and so on for all edges (ADR-002). |
-| CV-3 | Architecture diagrams are PlantUML `.puml` files in `architecture/diagrams/`. Markdown references the generated `.svg`. The pre-commit hook renders SVGs on commit. |
+| CV-3 | Architecture diagrams are PlantUML `.puml` files in `docs/architecture/diagrams/`. Markdown references the generated `.svg`. The pre-commit hook renders SVGs on commit. |
