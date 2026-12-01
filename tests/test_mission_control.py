@@ -762,6 +762,28 @@ def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
     assert commands == "FFRFF"
 
 
+def test_mc_story_002_s7_given_rover_dir_x_when_cli_then_exact_stderr(tmp_path):
+    # GIVEN an input file with valid 10x10 grid, no obstacles, and rover section "0 0 X"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 X\n\nFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: rover direction must be one of N, S, E, W, got 'X'",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: rover direction must be one of N, S, E, W, got 'X'"
+    )
+
+
 def test_mc_story_002_s6_given_nonexistent_file_when_cli_then_exact_stderr():
     # GIVEN the simulator is invoked with a CLI argument 'missions/nonexistent.txt'
     #       that does not exist on the filesystem
