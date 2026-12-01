@@ -6,6 +6,27 @@ import sys
 import mission_control
 
 
+def test_mc_be_001_1_s1_given_4group_file_when_parse_then_grid_and_rover_state(
+    tmp_path,
+):
+    # GIVEN a file with groups: "10 10" / "2 4\n3 7" / "0 0 N" / "FFRFF"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n2 4\n3 7\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN Grid has width=10, height=10, obstacles={(2,4),(3,7)};
+    #      rover state x=0, y=0, direction="N"; commands="FFRFF"
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == {(2, 4), (3, 7)}
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
 def test_nav_story_001_s1_given_0_0_n_when_f_then_0_1_n(tmp_path, capsys):
     # GIVEN the rover starts at (0, 0) facing N on a 10x10 obstacle-free grid
     input_file = tmp_path / "mission.txt"
