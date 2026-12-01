@@ -336,3 +336,71 @@ def test_mc_infra_001_4_s1_given_valid_no_blocked_when_cli_then_one_stdout_line(
     int(parts[0])  # x is an integer
     int(parts[1])  # y is an integer
     assert parts[2] in {"N", "S", "E", "W"}
+
+
+def test_terrain_story_001_s1_given_0_9_n_on_10x10_when_f_then_0_0_n(tmp_path):
+    # GIVEN the rover starts at (0, 9) facing N on a 10x10 obstacle-free grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 9 N\n\nF\n")
+
+    # WHEN the command sequence F is executed
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN the simulator outputs "0 0 N" and the process exits with code 0
+    assert result.stdout.strip() == "0 0 N"
+    assert result.returncode == 0
+
+
+def test_terrain_story_001_s2_given_0_0_s_on_10x10_when_f_then_0_9_s(tmp_path):
+    # GIVEN the rover starts at (0, 0) facing S on a 10x10 obstacle-free grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 S\n\nF\n")
+
+    # WHEN the command sequence F is executed
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN the simulator outputs "0 9 S" and the process exits with code 0
+    assert result.stdout.strip() == "0 9 S"
+    assert result.returncode == 0
+
+
+def test_terrain_story_001_s3_given_9_0_e_on_10x10_when_f_then_0_0_e(tmp_path):
+    # GIVEN the rover starts at (9, 0) facing E on a 10x10 obstacle-free grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n9 0 E\n\nF\n")
+
+    # WHEN the command sequence F is executed
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN the simulator outputs "0 0 E" and the process exits with code 0
+    assert result.stdout.strip() == "0 0 E"
+    assert result.returncode == 0
+
+
+def test_terrain_story_001_s4_given_0_0_w_on_10x10_when_f_then_9_0_w(tmp_path):
+    # GIVEN the rover starts at (0, 0) facing W on a 10x10 obstacle-free grid
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 W\n\nF\n")
+
+    # WHEN the command sequence F is executed
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN the simulator outputs "9 0 W" and the process exits with code 0
+    assert result.stdout.strip() == "9 0 W"
+    assert result.returncode == 0

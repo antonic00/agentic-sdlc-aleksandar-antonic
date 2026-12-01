@@ -11,4 +11,4 @@ class Grid:
         return (x, y) not in self.obstacles
 
     def wrap(self, x: int, y: int) -> tuple:
-        return (x, y)
+        return (x % self.width, y % self.height)

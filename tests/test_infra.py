@@ -99,3 +99,27 @@ def test_mc_infra_001_4_s2_given_nav_terrain_py_when_inspected_then_no_io_calls(
         assert "print(" not in source
         assert "open(" not in source
         assert "sys.exit(" not in source
+
+
+def test_terrain_infra_001_2_s1_given_grid_in_memory_when_wrap_0_10_then_0_0():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set()) constructed in memory
+    from terrain import Grid
+
+    grid = Grid(width=10, height=10, obstacles=set())
+
+    # WHEN grid.wrap(0, 10) is called
+    result = grid.wrap(0, 10)
+
+    # THEN the return value is (0, 0)
+    assert result == (0, 0)
+
+
+def test_terrain_infra_001_4_s1_given_terrain_py_when_inspected_then_no_io_calls():
+    # GIVEN the file src/terrain.py exists
+    source = pathlib.Path("src/terrain.py").read_text()
+
+    # WHEN its source is inspected for I/O call strings
+    # THEN none of those strings appear anywhere in src/terrain.py
+    assert "print(" not in source
+    assert "open(" not in source
+    assert "sys.exit(" not in source
