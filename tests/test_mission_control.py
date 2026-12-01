@@ -6,6 +6,7 @@ import sys
 import pytest
 
 import mission_control
+from mission_control import ValidationError
 
 
 def test_mc_be_001_1_s1_given_4group_file_when_parse_then_grid_and_rover_state(
@@ -445,3 +446,16 @@ def test_mc_infra_002_4_s1_given_unknown_cmd_char_when_cli_then_stderr_exit1(
     stderr_lines = result.stderr.strip().splitlines()
     assert len(stderr_lines) == 1
     assert stderr_lines[0].startswith("Error:")
+
+
+def test_mc_be_002_1_s1_given_2group_file_when_parse_then_validation_error(tmp_path):
+    # GIVEN a file producing only 2 non-comment, non-blank groups after stripping
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n")
+
+    # WHEN the parser processes the file
+    with pytest.raises(ValidationError) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error is raised with a message describing the wrong group count
+    assert "group" in str(exc_info.value).lower()
