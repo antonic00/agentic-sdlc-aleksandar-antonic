@@ -8,6 +8,7 @@ on:
       - 'tests/**'
       - 'Dockerfile'
       - 'requirements.txt'
+      - 'examples/**'
       - '.github/workflows/ci.yml'
   pull_request:
     branches: [main]
@@ -16,6 +17,7 @@ on:
       - 'tests/**'
       - 'Dockerfile'
       - 'requirements.txt'
+      - 'examples/**'
       - '.github/workflows/ci.yml'
 
 permissions:
@@ -36,3 +38,16 @@ jobs:
 
       - name: Run tests
         run: docker run --rm kata-tests pytest tests/ -v --tb=short
+
+      - name: Smoke test default run (MC-INFRA-001.1-S1)
+        run: |
+          actual=$(docker run --rm kata-tests)
+          expected=$(printf 'BLOCKED 2 2 E\n1 2 E\n')
+          diff <(echo "$expected") <(echo "$actual")
+
+      - name: Smoke test bind-mounted mission (MC-INFRA-001.1-S3)
+        run: |
+          printf '10 10\n\n0 0 N\n\nFFRFF\n' > "$RUNNER_TEMP/mission.txt"
+          actual=$(docker run --rm -v "$RUNNER_TEMP/mission.txt:/data/mission.txt:ro" kata-tests python src/mission_control.py /data/mission.txt)
+          expected=$(printf '2 2 E\n')
+          diff <(echo "$expected") <(echo "$actual")
