@@ -422,3 +422,26 @@ def test_mc_infra_002_2_s1_given_obstacle_outside_grid_when_parse_then_no_domain
     # THEN a validation error is raised (no Grid/Rover constructed),
     #      stdout is empty, and the message describes the problem
     assert "obstacle" in str(exc_info.value).lower() or "12" in str(exc_info.value)
+
+
+def test_mc_infra_002_4_s1_given_unknown_cmd_char_when_cli_then_stderr_exit1(
+    tmp_path,
+):
+    # GIVEN an input file with a command string containing an unknown character X
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN exit code 1, stderr contains exactly one line starting with "Error:",
+    #      stdout is empty
+    assert result.returncode == 1
+    assert result.stdout == ""
+    stderr_lines = result.stderr.strip().splitlines()
+    assert len(stderr_lines) == 1
+    assert stderr_lines[0].startswith("Error:")

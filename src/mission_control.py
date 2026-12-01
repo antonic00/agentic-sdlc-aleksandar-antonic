@@ -1,5 +1,7 @@
 """Mission Control: parse an input file, run the simulation, print the result."""
 
+import sys
+
 from navigation import Rover
 from terrain import Grid
 
@@ -40,12 +42,19 @@ def _parse(path: str):
         commands = groups[2].strip()
 
     x, y, direction = int(rover_parts[0]), int(rover_parts[1]), rover_parts[2]
+    for ch in commands:
+        if ch not in {"F", "R", "L"}:
+            raise ValidationError(f"unknown command character '{ch}' in command string")
     grid = Grid(width=width, height=height, obstacles=obstacles)
     return grid, x, y, direction, commands
 
 
 def main(path: str) -> None:
-    grid, x, y, direction, commands = _parse(path)
+    try:
+        grid, x, y, direction, commands = _parse(path)
+    except ValidationError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
     rover = Rover(x=x, y=y, direction=direction, grid=grid)
     (fx, fy, fd), blocked = rover.execute(commands)
     for bx, by, bd in blocked:
@@ -54,6 +63,4 @@ def main(path: str) -> None:
 
 
 if __name__ == "__main__":
-    import sys
-
     main(sys.argv[1])
