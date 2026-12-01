@@ -67,3 +67,14 @@ def test_terrain_be_001_1_s4_given_10x10_when_wrap_neg1_0_then_9_0():
 
     # THEN the return value is (9, 0)
     assert result == (9, 0)
+
+
+def test_terrain_be_001_1_s5_given_10x10_when_wrap_5_7_then_5_7():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set())
+    grid = Grid(width=10, height=10, obstacles=set())
+
+    # WHEN grid.wrap(5, 7) is called
+    result = grid.wrap(5, 7)
+
+    # THEN the return value is (5, 7)
+    assert result == (5, 7)
