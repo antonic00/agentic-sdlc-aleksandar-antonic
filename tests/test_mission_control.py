@@ -762,6 +762,24 @@ def test_mc_be_001_1_s4_given_whitespace_separators_when_parse_then_same_result(
     assert commands == "FFRFF"
 
 
+def test_mc_be_002_1_s13_given_rover_outside_grid_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with 5x5 grid and rover section line "7 7 N"
+    #       (position (7, 7) is outside [0, 5) x [0, 5))
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("5 5\n\n7 7 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message
+    #      "rover starting position (7, 7) is outside the grid (5x5)"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover starting position (7, 7) is outside the grid (5x5)"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_1_s12_given_rover_dir_x_when_parse_then_error(tmp_path):
     # GIVEN a three-group file with valid 10x10 grid and rover section line "0 0 X"
     import re

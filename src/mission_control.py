@@ -78,6 +78,10 @@ def _parse(path: str):
         raise ValidationError(
             f"rover direction must be one of N, S, E, W, got '{direction}'"
         )
+    if not (0 <= x < width and 0 <= y < height):
+        raise ValidationError(
+            f"rover starting position ({x}, {y}) is outside the grid ({width}x{height})"
+        )
     if (x, y) in obstacles:
         raise ValidationError(f"rover starting position ({x}, {y}) is an obstacle cell")
     for ch in commands:
