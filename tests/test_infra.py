@@ -86,3 +86,16 @@ def test_mc_infra_001_1_s1_given_bundled_example_when_default_cmd_then_correct_o
     # THEN stdout contains exactly "BLOCKED 2 2 E\n1 2 E" and exit code is 0
     assert result.returncode == 0
     assert result.stdout.strip() == "BLOCKED 2 2 E\n1 2 E"
+
+
+def test_mc_infra_001_4_s2_given_nav_terrain_py_when_inspected_then_no_io_calls():
+    # GIVEN the files src/terrain.py and src/navigation.py exist
+    terrain_source = pathlib.Path("src/terrain.py").read_text()
+    nav_source = pathlib.Path("src/navigation.py").read_text()
+
+    # WHEN both files are inspected for the strings print(, open(, and sys.exit(
+    # THEN none of those strings appear in either file
+    for source in (terrain_source, nav_source):
+        assert "print(" not in source
+        assert "open(" not in source
+        assert "sys.exit(" not in source
