@@ -215,3 +215,17 @@ def test_terrain_be_001_2_s2_given_rover_at_west_edge_when_f_then_wraps_to_x9():
     # THEN the returned final state is (9, 0, "W") and blocked list is empty
     assert final_state == (9, 0, "W")
     assert blocked == []
+
+
+def test_terrain_be_001_2_s3_given_obstacle_on_wrapped_target_when_f_then_blocked():
+    # GIVEN grid = Grid(width=10, height=10, obstacles={(0, 0)})
+    #       rover = Rover(x=0, y=9, direction="N", grid=grid)
+    grid = Grid(width=10, height=10, obstacles={(0, 0)})
+    rover = Rover(x=0, y=9, direction="N", grid=grid)
+
+    # WHEN rover.execute("F") is called
+    final_state, blocked = rover.execute("F")
+
+    # THEN blocked list is [(0, 0, "N")] and final state is (0, 9, "N")
+    assert blocked == [(0, 0, "N")]
+    assert final_state == (0, 9, "N")
