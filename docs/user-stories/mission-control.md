@@ -310,6 +310,40 @@ Implement the parser in `src/mission_control.py`. It reads a UTF-8 plain-text fi
 
 ---
 
+#### SCENARIO 4: Separator lines containing only spaces or tabs count as blank lines
+
+**Scenario ID**: MC-BE-001.1-S4
+
+**GIVEN**
+* A file identical to the three-group file in S2 except that one or more group-separator lines contain only spaces or tab characters instead of being completely empty (§4.4 Input File Format, §7.6 Portability)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* The returned `Grid` has `width=10`, `height=10`, and `obstacles=set()`
+* The returned rover starting state is `x=0`, `y=0`, `direction="N"`
+* The returned command string is `"FFRFF"`
+
+---
+
+#### SCENARIO 5: A file that starts with a UTF-8 byte order mark parses identically to one without it
+
+**Scenario ID**: MC-BE-001.1-S5
+
+**GIVEN**
+* A file byte-for-byte identical to the three-group file in S2 except that it begins with the UTF-8 BOM sequence `\xef\xbb\xbf` (as written by Windows Notepad) (§4.4 Input File Format, §7.6 Portability)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* The returned `Grid` has `width=10`, `height=10`, and `obstacles=set()`
+* The returned rover starting state is `x=0`, `y=0`, `direction="N"`
+* The returned command string is `"FFRFF"`
+
+---
+
 ### MC-BE-001.2: Invoke the simulation and format the result for stdout
 **Parent:** MC-STORY-001
 **Architecture references:** §4.5 Output Format, §5.2 Mission Control component, §5.4 Interface Summary, §6.1 Runtime Scenario, ADR-003, R-5, A-3
@@ -452,6 +486,41 @@ Not applicable. The Mars Rover Simulator is a command-line application with no w
 
 **THEN**
 * stderr contains exactly one line: `Error: rover starting position (0, 0) is an obstacle cell`
+* stdout is empty
+* The process exits with code `1`
+
+---
+
+### SCENARIO 6: A path argument that points to a non-existent file prints an error and exits with code 1
+
+**Scenario ID**: MC-STORY-002-S6
+
+**GIVEN**
+* The simulator is invoked with a CLI argument `missions/nonexistent.txt` that does not exist on the filesystem
+
+**WHEN**
+* The process starts and `main()` attempts to open the file
+
+**THEN**
+* stderr contains exactly one line: `Error: input file not found: 'missions/nonexistent.txt'`
+* stdout is empty
+* The process exits with code `1`
+
+---
+
+### SCENARIO 7: Rover direction 'X' in the input file prints an error and exits with code 1
+
+**Scenario ID**: MC-STORY-002-S7
+
+**GIVEN**
+* An input file with a valid 10×10 grid, no obstacles, and rover section line `0 0 X`
+* The file path is passed as the CLI argument
+
+**WHEN**
+* The simulator is run with that file
+
+**THEN**
+* stderr contains exactly one line: `Error: rover direction must be one of N, S, E, W, got 'X'`
 * stdout is empty
 * The process exits with code `1`
 
@@ -611,6 +680,151 @@ Implement all structural validation checks inside the parser in `src/mission_con
 
 **THEN**
 * A validation error is raised with message `rover starting position (0, 0) is an obstacle cell`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 5: Input file does not exist raises an error naming the path
+
+**Scenario ID**: MC-BE-002.1-S5
+
+**GIVEN**
+* `main()` is called with a path argument `'missions/nonexistent.txt'` that does not exist on the filesystem
+
+**WHEN**
+* `main()` attempts to open the file
+
+**THEN**
+* A validation error is raised and caught by `main()`, which prints exactly `Error: input file not found: 'missions/nonexistent.txt'` to stderr
+* stdout is empty
+* The process exits with code `1`
+
+---
+
+#### SCENARIO 6: File with no data lines (empty or only comments) raises a group-count error
+
+**Scenario ID**: MC-BE-002.1-S6
+
+**GIVEN**
+* A file whose every line is either blank or starts with `#`, so stripping comments and blank lines produces zero groups
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `expected 3 or 4 groups, got 0`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 7: Grid line that is not two integers raises an error naming the offending value
+
+**Scenario ID**: MC-BE-002.1-S7
+
+**GIVEN**
+* A file whose first data group is the single line `a b`
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `grid line must be two positive integers, got 'a b'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 8: Grid line with three numbers raises an error naming the offending value
+
+**Scenario ID**: MC-BE-002.1-S8
+
+**GIVEN**
+* A file whose first data group is the single line `5 5 5`
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `grid line must be two positive integers, got '5 5 5'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 9: Grid width or height of zero or negative raises an error naming the offending values
+
+**Scenario ID**: MC-BE-002.1-S9
+
+**GIVEN**
+* A file whose first data group is the single line `0 0`
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `grid width and height must be positive integers, got (0, 0)`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 10: Obstacle line that is not exactly two integers raises an error naming the offending value
+
+**Scenario ID**: MC-BE-002.1-S10
+
+**GIVEN**
+* A four-group file with a valid 10×10 grid and an obstacle section whose first line is `2` (a single integer, not a coordinate pair)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `obstacle line must be two integers, got '2'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 11: Rover line that does not have exactly two integers and a direction raises an error
+
+**Scenario ID**: MC-BE-002.1-S11
+
+**GIVEN**
+* A three-group file with a valid 10×10 grid and a rover section whose line is `0 0` (missing the direction character)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `rover line must be two integers and a direction, got '0 0'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 12: Rover direction not in {N, S, E, W} raises an error naming the offending character
+
+**Scenario ID**: MC-BE-002.1-S12
+
+**GIVEN**
+* A three-group file with a valid 10×10 grid and a rover section whose line is `0 0 X`
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `rover direction must be one of N, S, E, W, got 'X'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 13: Rover starting position outside the grid raises an error naming the position and grid size
+
+**Scenario ID**: MC-BE-002.1-S13
+
+**GIVEN**
+* A three-group file with a 5×5 grid and a rover section whose line is `7 7 N` (position `(7, 7)` is outside `[0, 5)` × `[0, 5)`)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `rover starting position (7, 7) is outside the grid (5x5)`
 * No `Grid` or `Rover` is constructed
 
 ---
