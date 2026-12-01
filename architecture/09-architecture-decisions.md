@@ -184,3 +184,61 @@ depends on nothing. No module imports in the reverse direction.
 - Adding a second rover or a second grid type in the future would require
   extending `terrain` and `navigation` only, leaving `mission_control`
   unchanged.
+
+---
+
+## ADR-005: Default `docker run` Executes the Simulator; Portable, Reproducible Image
+
+**Status:** Accepted
+
+**Context:**
+ADR-001 established Docker as the runtime but left the default `CMD`
+unspecified. Module 6 adds a portability requirement: a reviewer must clone
+the repository, run `docker build` and `docker run`, and see the kata work
+without installing anything except Git and Docker. The earlier default
+(`CMD ["pytest", "tests/"]`) ran the test suite on `docker run`, which does
+not demonstrate the simulator to a first-time reviewer. QS-10 also needs to
+be updated to reflect the new default behavior. TD-2 (no Docker smoke test)
+can now be resolved by a CI smoke step that checks the default run output.
+
+**Decision:**
+- The default `CMD` is `["python", "src/mission_control.py", "examples/mission.txt"]`.
+  Running `docker run --rm rover` with no arguments executes the simulator on
+  the bundled example file and prints the result to stdout.
+- `examples/mission.txt` is copied into the image (`COPY examples/ examples/`),
+  so the default run requires no host files.
+- Running the test suite requires the explicit command
+  `docker run --rm rover pytest tests/`. CI and the pre-commit hook always
+  pass this command explicitly.
+- An operator's own mission file is supplied via a bind mount:
+  `docker run --rm -v "$(pwd)/mission.txt:/data/mission.txt:ro" rover python src/mission_control.py /data/mission.txt`.
+- `requirements.txt` pins `pytest==9.2.0` for a reproducible build.
+- `.dockerignore` excludes `.git`, `.kiro`, caches, and docs from the build
+  context.
+- `.gitattributes` sets `* text=auto eol=lf` to keep LF line endings on
+  Windows clones.
+- CI adds a smoke step that runs the default `docker run` and asserts stdout
+  matches the expected output of `examples/mission.txt`.
+
+**Rationale:**
+- A reviewer running `docker run --rm rover` immediately sees the simulator
+  produce output, which is a better first impression than seeing a test report.
+- Bundling `examples/` into the image removes the need for any bind mount in
+  the default case, satisfying the "nothing except Git and Docker" requirement.
+- Keeping the test command explicit (not the default) makes the distinction
+  between "demonstrate" and "verify" clear in CI scripts and the pre-commit hook.
+- Pinning `pytest==9.2.0` and using `.dockerignore` and `.gitattributes`
+  eliminate the main sources of irreproducible builds across platforms and
+  operating systems.
+
+**Consequences:**
+- QS-10 is updated: `docker run --rm rover` now prints the simulator output
+  for the bundled example and exits 0, not the pytest report.
+- QS-11 is added: `docker run --rm rover pytest tests/` exits 0 when all
+  tests pass.
+- TD-2 is resolved: the CI smoke step asserts on the default run output,
+  providing automated Docker verification.
+- The Dockerfile gains `ENV PYTHONPATH=/app/src` and `COPY examples/ examples/`
+  relative to the previous structure documented in §7.4.
+- Operators who want to run a custom mission file must use a bind mount (see
+  §7.3), which is one additional command argument.

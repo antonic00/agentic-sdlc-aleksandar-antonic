@@ -50,4 +50,5 @@ goal and a chapter that specifies the behavior.
 | ID   | Scenario |
 |------|----------|
 | QS-9 | `docker build -t rover .` completes without error on any machine with Docker and internet access. |
-| QS-10 | `docker run --rm rover` (default CMD) runs the full pytest suite and exits with code 0 when all tests pass. |
+| QS-10 | `docker run --rm rover` (default CMD) prints exactly `BLOCKED 2 2 E` on the first line and `1 2 E` on the second line, then exits with code 0. |
+| QS-11 | `docker run --rm rover pytest tests/` exits with code 0 when all tests pass. |
