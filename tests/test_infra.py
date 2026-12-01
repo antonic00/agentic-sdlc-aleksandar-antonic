@@ -112,3 +112,14 @@ def test_terrain_infra_001_2_s1_given_grid_in_memory_when_wrap_0_10_then_0_0():
 
     # THEN the return value is (0, 0)
     assert result == (0, 0)
+
+
+def test_terrain_infra_001_4_s1_given_terrain_py_when_inspected_then_no_io_calls():
+    # GIVEN the file src/terrain.py exists
+    source = pathlib.Path("src/terrain.py").read_text()
+
+    # WHEN its source is inspected for I/O call strings
+    # THEN none of those strings appear anywhere in src/terrain.py
+    assert "print(" not in source
+    assert "open(" not in source
+    assert "sys.exit(" not in source
