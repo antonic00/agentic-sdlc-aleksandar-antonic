@@ -99,10 +99,11 @@ BLOCKED 2 2 E
 1 2 E
 ```
 
-On invalid input, the program exits with code 1 and prints one line to stderr:
+On invalid input, the program exits with code 1 and prints one line to stderr;
+stdout is empty:
 
 ```
-Error: <description>
+Error: unknown command character 'X' in command string
 ```
 
 ## Build and run
@@ -155,7 +156,7 @@ to stdout.
 docker run --rm rover pytest tests/
 ```
 
-The suite collects 69 tests across five modules (`test_terrain.py`,
+The suite collects 84 tests across five modules (`test_terrain.py`,
 `test_navigation.py`, `test_mission_control.py`, `test_infra.py`,
 `test_smoke.py`). Every test name carries a Story/Scenario ID (e.g.
 `NAV-BE-001.1-S1`, `MC-STORY-002-S3`) and a GIVEN-WHEN-THEN comment block.
@@ -192,7 +193,7 @@ CI runs on pushes to `main`, `feature/**`, and `fix/**`, and on pull requests to
 `main`, when code, tests, the Dockerfile, `requirements.txt`, `examples/**`, or the
 workflow file change
 ([`.github/workflows/ci.yml`](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/blob/main/.github/workflows/ci.yml)):
-Docker build, 69 pytest tests, and two Docker smoke steps that assert on the exact
+Docker build, 84 pytest tests, and two Docker smoke steps that assert on the exact
 expected output. Documentation is deployed to GitHub Pages on every push to `main`
 ([`.github/workflows/docs-deploy.yml`](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/blob/main/.github/workflows/docs-deploy.yml)).
 
