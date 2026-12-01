@@ -8,7 +8,7 @@ class Grid:
         self.obstacles = obstacles
 
     def is_free(self, x: int, y: int) -> bool:
-        return True
+        return (x, y) not in self.obstacles
 
     def wrap(self, x: int, y: int) -> tuple:
         return (x, y)

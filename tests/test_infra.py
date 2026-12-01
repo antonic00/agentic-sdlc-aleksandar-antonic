@@ -30,6 +30,22 @@ def test_nav_infra_001_1_s3_given_repo_when_inspected_then_portability_files():
     assert req_lines == ["pytest==9.2.0"]
 
 
+def test_nav_infra_002_2_s1_given_grid_with_obstacles_when_execute_then_in_memory():
+    # GIVEN Grid with obstacles and Rover constructed in memory
+    from navigation import Rover
+    from terrain import Grid
+
+    grid = Grid(width=10, height=10, obstacles={(0, 2), (3, 7)})
+    rover = Rover(x=0, y=0, direction="N", grid=grid)
+
+    # WHEN rover.execute("FFF") is called
+    (final_x, final_y, final_dir), blocked = rover.execute("FFF")
+
+    # THEN blocked-events has two entries for (0, 2, "N"); final state is (0, 1, "N")
+    assert blocked == [(0, 2, "N"), (0, 2, "N")]
+    assert (final_x, final_y, final_dir) == (0, 1, "N")
+
+
 def test_nav_infra_001_4_s1_given_navigation_py_when_inspected_then_no_io_calls():
     # GIVEN the file src/navigation.py exists
     source = pathlib.Path("src/navigation.py").read_text()
