@@ -68,4 +68,7 @@ def main(path: str) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Error: no input file argument provided", file=sys.stderr)
+        sys.exit(1)
     main(sys.argv[1])

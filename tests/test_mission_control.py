@@ -525,6 +525,25 @@ def test_mc_be_002_2_s1_given_bad_cmd_char_when_main_then_stderr_exit1(
     assert captured.out == ""
 
 
+def test_mc_story_002_s1_given_no_cli_arg_when_run_then_stderr_exit1():
+    # GIVEN the simulator is invoked with no CLI arguments
+
+    # WHEN the process starts
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py"],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line matching "Error: <description>",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    stderr_lines = result.stderr.strip().splitlines()
+    assert len(stderr_lines) == 1
+    assert stderr_lines[0].startswith("Error:")
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
