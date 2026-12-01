@@ -523,3 +523,18 @@ def test_mc_be_002_2_s1_given_bad_cmd_char_when_main_then_stderr_exit1(
         captured.err.strip() == "Error: unknown command character 'X' in command string"
     )
     assert captured.out == ""
+
+
+def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
+    # GIVEN main() is called with a valid three-group file: 10x10 grid,
+    #       rover at (0,0,N), commands "RRR"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nRRR\n")
+
+    # WHEN main() runs
+    mission_control.main(str(input_file))
+
+    # THEN stdout receives exactly "0 0 W", stderr receives nothing
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "0 0 W"
+    assert captured.err == ""
