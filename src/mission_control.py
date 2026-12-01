@@ -24,11 +24,11 @@ def _parse(path: str):
     stripped = "\n".join(lines)
     groups = [g.strip() for g in stripped.split("\n\n") if g.strip()]
 
-    width_str, height_str = groups[0].split()
-    width, height = int(width_str), int(height_str)
-
     if len(groups) not in {3, 4}:
         raise ValidationError(f"expected 3 or 4 groups, got {len(groups)}")
+
+    width_str, height_str = groups[0].split()
+    width, height = int(width_str), int(height_str)
 
     if len(groups) == 4:
         # Four-group form: grid, obstacles, rover start, commands

@@ -636,6 +636,22 @@ def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_
     )
 
 
+def test_mc_be_002_1_s6_given_empty_file_when_parse_then_group_count_error(tmp_path):
+    # GIVEN a file whose every line is either blank or starts with '#',
+    #       so stripping produces zero groups
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("# only a comment\n\n# another comment\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error is raised with message "expected 3 or 4 groups, got 0"
+    with pytest.raises(
+        ValidationError, match=re.escape("expected 3 or 4 groups, got 0")
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_001_1_s5_given_utf8_bom_when_parse_then_same_result(tmp_path):
     # GIVEN a file byte-for-byte identical to the three-group file in S2 except
     #       that it begins with the UTF-8 BOM sequence \xef\xbb\xbf
