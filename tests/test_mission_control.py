@@ -53,3 +53,18 @@ def test_nav_story_001_s4_given_0_0_n_when_l_then_0_0_w(tmp_path, capsys):
     # THEN the simulator outputs "0 0 W"
     captured = capsys.readouterr()
     assert captured.out.strip() == "0 0 W"
+
+
+def test_nav_story_002_s1_given_obstacle_at_0_2_when_ff_then_blocked_and_final(
+    tmp_path, capsys
+):
+    # GIVEN the rover starts at (0, 0) facing N on a 10x10 grid with obstacle at (0, 2)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 2\n\n0 0 N\n\nFF\n")
+
+    # WHEN the command sequence FF is executed
+    mission_control.main(str(input_file))
+
+    # THEN stdout contains exactly "BLOCKED 0 2 N\n0 1 N"
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "BLOCKED 0 2 N\n0 1 N"
