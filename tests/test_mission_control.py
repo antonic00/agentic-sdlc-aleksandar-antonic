@@ -502,3 +502,24 @@ def test_mc_be_002_1_s4_given_rover_on_obstacle_when_parse_then_exact_msg(tmp_pa
 
     # THEN a validation error with the exact message
     assert str(exc_info.value) == "rover starting position (0, 0) is an obstacle cell"
+
+
+def test_mc_be_002_2_s1_given_bad_cmd_char_when_main_then_stderr_exit1(
+    tmp_path, capsys
+):
+    # GIVEN main() is called with a path to a file whose command string contains 'X'
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFXL\n")
+
+    # WHEN main() runs
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(str(input_file))
+
+    # THEN stderr receives exactly the error line, stdout is empty, exit code 1
+    #      stdout receives nothing, exit code is 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert (
+        captured.err.strip() == "Error: unknown command character 'X' in command string"
+    )
+    assert captured.out == ""
