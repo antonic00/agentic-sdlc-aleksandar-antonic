@@ -565,6 +565,31 @@ def test_mc_story_002_s2_given_2group_file_when_cli_then_stderr_exit1(tmp_path):
     assert stderr_lines[0].startswith("Error:")
 
 
+def test_mc_story_002_s3_given_obstacle_outside_grid_when_cli_then_exact_stderr(
+    tmp_path,
+):
+    # GIVEN an input file with 10x10 grid and obstacle coordinate (12, 4)
+    #       which is outside [0, 10) x [0, 10)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n12 4\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line:
+    #      "Error: obstacle coordinate (12, 4) is outside the grid (10x10)",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.strip() == (
+        "Error: obstacle coordinate (12, 4) is outside the grid (10x10)"
+    )
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
