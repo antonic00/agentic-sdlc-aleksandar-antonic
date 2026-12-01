@@ -138,3 +138,30 @@ def test_mc_infra_001_2_s1_given_valid_file_when_cli_runs_then_no_new_files(
     assert result.returncode == 0
     contents = list(tmp_path.iterdir())
     assert contents == [mission_file]
+
+
+def test_mc_infra_001_4_s1_given_valid_no_blocked_when_cli_then_one_stdout_line(
+    tmp_path,
+):
+    # GIVEN a valid input file with no blocked moves
+    mission_file = tmp_path / "mission.txt"
+    mission_file.write_text("10 10\n\n0 0 N\n\nFF\n")
+    mc_path = "/app/src/mission_control.py"
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, mc_path, str(mission_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN exit code 0, stderr empty, exactly one stdout line in "x y direction" form
+    assert result.returncode == 0
+    assert result.stderr == ""
+    lines = result.stdout.strip().splitlines()
+    assert len(lines) == 1
+    parts = lines[0].split()
+    assert len(parts) == 3
+    int(parts[0])  # x is an integer
+    int(parts[1])  # y is an integer
+    assert parts[2] in {"N", "S", "E", "W"}
