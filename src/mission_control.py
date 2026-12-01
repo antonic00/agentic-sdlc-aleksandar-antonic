@@ -68,6 +68,11 @@ def _parse(path: str):
         rover_parts = groups[1].split()
         commands = groups[2].strip()
 
+    if len(rover_parts) != 3:
+        rover_line = " ".join(rover_parts)
+        raise ValidationError(
+            f"rover line must be two integers and a direction, got '{rover_line}'"
+        )
     x, y, direction = int(rover_parts[0]), int(rover_parts[1]), rover_parts[2]
     if (x, y) in obstacles:
         raise ValidationError(f"rover starting position ({x}, {y}) is an obstacle cell")
