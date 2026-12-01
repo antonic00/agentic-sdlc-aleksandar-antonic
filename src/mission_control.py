@@ -8,8 +8,9 @@ def _parse(path: str):
     with open(path) as f:
         raw = f.read()
 
-    # Split into groups separated by blank lines
-    groups = [g.strip() for g in raw.split("\n\n") if g.strip()]
+    # Strip comment lines, then split into groups separated by blank lines
+    stripped = "\n".join(line for line in raw.splitlines() if not line.startswith("#"))
+    groups = [g.strip() for g in stripped.split("\n\n") if g.strip()]
 
     width_str, height_str = groups[0].split()
     width, height = int(width_str), int(height_str)
@@ -40,3 +41,9 @@ def main(path: str) -> None:
     for bx, by, bd in blocked:
         print(f"BLOCKED {bx} {by} {bd}")
     print(f"{fx} {fy} {fd}")
+
+
+if __name__ == "__main__":
+    import sys
+
+    main(sys.argv[1])

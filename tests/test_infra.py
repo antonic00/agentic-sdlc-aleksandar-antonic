@@ -1,6 +1,8 @@
 """Infrastructure constraint tests (docs/user-stories/navigation.md)."""
 
 import pathlib
+import subprocess
+import sys
 
 ROOT = pathlib.Path("/app")
 
@@ -65,6 +67,35 @@ def test_nav_infra_002_4_s1_given_nav_terrain_py_when_inspected_then_no_io_calls
     # WHEN both files are inspected for I/O call strings
     # THEN none of those strings appear in either file
     for source in (nav_source, terrain_source):
+        assert "print(" not in source
+        assert "open(" not in source
+        assert "sys.exit(" not in source
+
+
+def test_mc_infra_001_1_s1_given_bundled_example_when_default_cmd_then_correct_output():
+    # GIVEN examples/mission.txt is bundled (5x5 grid, obstacle 2 2, rover 0 0 N, FFRFF)
+    # and the CLI entry point exists in src/mission_control.py
+
+    # WHEN python src/mission_control.py examples/mission.txt is executed from /app
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", "examples/mission.txt"],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly "BLOCKED 2 2 E\n1 2 E" and exit code is 0
+    assert result.returncode == 0
+    assert result.stdout.strip() == "BLOCKED 2 2 E\n1 2 E"
+
+
+def test_mc_infra_001_4_s2_given_nav_terrain_py_when_inspected_then_no_io_calls():
+    # GIVEN the files src/terrain.py and src/navigation.py exist
+    terrain_source = pathlib.Path("src/terrain.py").read_text()
+    nav_source = pathlib.Path("src/navigation.py").read_text()
+
+    # WHEN both files are inspected for the strings print(, open(, and sys.exit(
+    # THEN none of those strings appear in either file
+    for source in (terrain_source, nav_source):
         assert "print(" not in source
         assert "open(" not in source
         assert "sys.exit(" not in source

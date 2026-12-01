@@ -1,6 +1,103 @@
 """E2E tests for Mission Control (docs/user-stories/mission-control.md)."""
 
+import subprocess
+import sys
+
 import mission_control
+
+
+def test_mc_be_001_1_s1_given_4group_file_when_parse_then_grid_and_rover_state(
+    tmp_path,
+):
+    # GIVEN a file with groups: "10 10" / "2 4\n3 7" / "0 0 N" / "FFRFF"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n2 4\n3 7\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN Grid has width=10, height=10, obstacles={(2,4),(3,7)};
+    #      rover state x=0, y=0, direction="N"; commands="FFRFF"
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == {(2, 4), (3, 7)}
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
+def test_mc_be_001_1_s2_given_3group_file_when_parse_then_empty_obstacles(tmp_path):
+    # GIVEN a file with groups: "10 10" / "0 0 N" / "FFRFF"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN Grid has width=10, height=10, obstacles=set();
+    #      rover state x=0, y=0, direction="N"; commands="FFRFF"
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
+def test_mc_be_001_1_s3_given_file_with_comments_when_parse_then_same_result(
+    tmp_path,
+):
+    # GIVEN a file with # comment lines interspersed among data lines
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text(
+        "# grid size\n10 10\n\n# rover start\n0 0 N\n\n# commands\nRRR\n"
+    )
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN same Grid, rover state, and commands as if comments were absent
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "RRR"
+
+
+def test_mc_be_001_2_s1_given_clear_grid_when_main_then_single_output_line(
+    tmp_path, capsys
+):
+    # GIVEN parsed input: Grid(10,10,set()), rover start (0,0,"N"), commands "FFRFF"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN main() runs the simulation and formats the output
+    mission_control.main(str(input_file))
+
+    # THEN stdout contains exactly one line: "2 2 E"
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "2 2 E"
+    assert len(captured.out.strip().splitlines()) == 1
+
+
+def test_mc_be_001_2_s2_given_obstacle_when_main_then_blocked_before_final(
+    tmp_path, capsys
+):
+    # GIVEN parsed input: Grid(10,10,{(0,2)}), rover start (0,0,"N"), commands "FFF"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN main() runs the simulation and formats the output
+    mission_control.main(str(input_file))
+
+    # THEN stdout contains exactly three lines in order:
+    #      "BLOCKED 0 2 N", "BLOCKED 0 2 N", "0 1 N"
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "BLOCKED 0 2 N\nBLOCKED 0 2 N\n0 1 N"
 
 
 def test_nav_story_001_s1_given_0_0_n_when_f_then_0_1_n(tmp_path, capsys):
@@ -113,3 +210,129 @@ def test_nav_story_002_s4_given_obstacle_at_0_1_when_frf_then_blocked_then_move_
     # THEN stdout contains "BLOCKED 0 1 N" then "1 0 E"
     captured = capsys.readouterr()
     assert captured.out.strip() == "BLOCKED 0 1 N\n1 0 E"
+
+
+def test_mc_story_001_s4_given_blocked_moves_when_cli_then_blocked_then_final(
+    tmp_path,
+):
+    # GIVEN an input file with 10x10 grid, obstacle at (0,2), rover at (0,0,N),
+    #       commands FFF; file path passed as sole CLI arg
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly the BLOCKED lines then the final position,
+    #      and the process exits with code 0
+    assert result.stdout.strip() == "BLOCKED 0 2 N\nBLOCKED 0 2 N\n0 1 N"
+    assert result.returncode == 0
+
+
+def test_mc_story_001_s3_given_file_with_comments_when_cli_then_0_0_w(tmp_path):
+    # GIVEN an input file containing comment lines interspersed among data lines:
+    #       "# grid size", "10 10", "# rover start", "0 0 N", "# commands", "RRR"
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text(
+        "# grid size\n10 10\n\n# rover start\n0 0 N\n\n# commands\nRRR\n"
+    )
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly "0 0 W" and the process exits with code 0
+    assert result.stdout.strip() == "0 0 W"
+    assert result.returncode == 0
+
+
+def test_mc_story_001_s2_given_3group_no_obs_when_cli_then_2_2_e(tmp_path):
+    # GIVEN an input file with 10x10 grid, no obstacles, rover at (0,0,N),
+    #       commands FFRFF; file path passed as sole CLI arg
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly "2 2 E" and the process exits with code 0
+    assert result.stdout.strip() == "2 2 E"
+    assert result.returncode == 0
+
+
+def test_mc_story_001_s1_given_4group_file_with_obs_when_cli_then_2_2_e(tmp_path):
+    # GIVEN an input file with 10x10 grid, obstacles at (2,4) and (3,7),
+    #       rover at (0,0,N), commands FFRFF; file path passed as sole CLI arg
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n2 4\n3 7\n\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stdout contains exactly "2 2 E" and the process exits with code 0
+    assert result.stdout.strip() == "2 2 E"
+    assert result.returncode == 0
+
+
+def test_mc_infra_001_2_s1_given_valid_file_when_cli_runs_then_no_new_files(
+    tmp_path,
+):
+    # GIVEN a valid three-group input file exists in a fresh tmp directory
+    mission_file = tmp_path / "mission.txt"
+    mission_file.write_text("10 10\n\n0 0 N\n\nFFFFF\n")
+    mc_path = "/app/src/mission_control.py"
+
+    # WHEN the CLI is run from that directory with the absolute path
+    result = subprocess.run(  # nosec B603
+        [sys.executable, mc_path, str(mission_file)],
+        capture_output=True,
+        text=True,
+        cwd=str(tmp_path),
+    )
+
+    # THEN exit code is 0 and directory contents are exactly the input file
+    assert result.returncode == 0
+    contents = list(tmp_path.iterdir())
+    assert contents == [mission_file]
+
+
+def test_mc_infra_001_4_s1_given_valid_no_blocked_when_cli_then_one_stdout_line(
+    tmp_path,
+):
+    # GIVEN a valid input file with no blocked moves
+    mission_file = tmp_path / "mission.txt"
+    mission_file.write_text("10 10\n\n0 0 N\n\nFF\n")
+    mc_path = "/app/src/mission_control.py"
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, mc_path, str(mission_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN exit code 0, stderr empty, exactly one stdout line in "x y direction" form
+    assert result.returncode == 0
+    assert result.stderr == ""
+    lines = result.stdout.strip().splitlines()
+    assert len(lines) == 1
+    parts = lines[0].split()
+    assert len(parts) == 3
+    int(parts[0])  # x is an integer
+    int(parts[1])  # y is an integer
+    assert parts[2] in {"N", "S", "E", "W"}
