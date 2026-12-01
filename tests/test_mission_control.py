@@ -98,3 +98,18 @@ def test_nav_story_002_s3_given_rover_at_0_1_obstacle_at_0_2_when_f_then_blocked
     # THEN stdout contains "BLOCKED 0 2 N" then "0 1 N"
     captured = capsys.readouterr()
     assert captured.out.strip() == "BLOCKED 0 2 N\n0 1 N"
+
+
+def test_nav_story_002_s4_given_obstacle_at_0_1_when_frf_then_blocked_then_move_east(
+    tmp_path, capsys
+):
+    # GIVEN the rover starts at (0, 0) facing N on a 10x10 grid with obstacle at (0, 1)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 1\n\n0 0 N\n\nFRF\n")
+
+    # WHEN the command sequence FRF is executed
+    mission_control.main(str(input_file))
+
+    # THEN stdout contains "BLOCKED 0 1 N" then "1 0 E"
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "BLOCKED 0 1 N\n1 0 E"
