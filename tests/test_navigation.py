@@ -145,3 +145,45 @@ def test_nav_infra_001_2_s1_given_in_memory_grid_rover_when_execute_ffrff_then_s
     # THEN the final state is (2, 2, "E") and blocked list is empty
     assert final_state == (2, 2, "E")
     assert blocked == []
+
+
+def test_nav_be_002_2_s1_given_obstacle_ahead_when_execute_f_then_blocked_no_move():
+    # GIVEN grid = Grid(width=10, height=10, obstacles={(0, 2)}),
+    #       rover = Rover(x=0, y=1, direction="N", grid=grid)
+    grid = Grid(width=10, height=10, obstacles={(0, 2)})
+    rover = Rover(x=0, y=1, direction="N", grid=grid)
+
+    # WHEN rover.execute("F") is called
+    final_state, blocked = rover.execute("F")
+
+    # THEN blocked-events list is [(0, 2, "N")] and final state is (0, 1, "N")
+    assert blocked == [(0, 2, "N")]
+    assert final_state == (0, 1, "N")
+
+
+def test_nav_be_002_2_s2_given_obstacle_at_y2_when_execute_fff_then_two_events():
+    # GIVEN grid = Grid(width=10, height=10, obstacles={(0, 2)}),
+    #       rover = Rover(x=0, y=0, direction="N", grid=grid)
+    grid = Grid(width=10, height=10, obstacles={(0, 2)})
+    rover = Rover(x=0, y=0, direction="N", grid=grid)
+
+    # WHEN rover.execute("FFF") is called
+    final_state, blocked = rover.execute("FFF")
+
+    # THEN blocked list is [(0,2,"N"),(0,2,"N")] and final state is (0, 1, "N")
+    assert blocked == [(0, 2, "N"), (0, 2, "N")]
+    assert final_state == (0, 1, "N")
+
+
+def test_nav_be_002_2_s3_given_obstacle_at_y1_when_execute_frf_then_continues():
+    # GIVEN grid = Grid(width=10, height=10, obstacles={(0, 1)}),
+    #       rover = Rover(x=0, y=0, direction="N", grid=grid)
+    grid = Grid(width=10, height=10, obstacles={(0, 1)})
+    rover = Rover(x=0, y=0, direction="N", grid=grid)
+
+    # WHEN rover.execute("FRF") is called
+    final_state, blocked = rover.execute("FRF")
+
+    # THEN blocked list is [(0, 1, "N")] and final state is (1, 0, "E")
+    assert blocked == [(0, 1, "N")]
+    assert final_state == (1, 0, "E")

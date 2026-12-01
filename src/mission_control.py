@@ -11,21 +11,32 @@ def _parse(path: str):
     # Split into groups separated by blank lines
     groups = [g.strip() for g in raw.split("\n\n") if g.strip()]
 
-    # Three-group form: grid, rover start, commands
     width_str, height_str = groups[0].split()
     width, height = int(width_str), int(height_str)
 
-    rover_parts = groups[1].split()
+    if len(groups) == 4:
+        # Four-group form: grid, obstacles, rover start, commands
+        obstacles = set()
+        for line in groups[1].splitlines():
+            ox, oy = line.split()
+            obstacles.add((int(ox), int(oy)))
+        rover_parts = groups[2].split()
+        commands = groups[3].strip()
+    else:
+        # Three-group form: grid, rover start, commands
+        obstacles = set()
+        rover_parts = groups[1].split()
+        commands = groups[2].strip()
+
     x, y, direction = int(rover_parts[0]), int(rover_parts[1]), rover_parts[2]
-
-    commands = groups[2].strip()
-
-    grid = Grid(width=width, height=height, obstacles=set())
+    grid = Grid(width=width, height=height, obstacles=obstacles)
     return grid, x, y, direction, commands
 
 
 def main(path: str) -> None:
     grid, x, y, direction, commands = _parse(path)
     rover = Rover(x=x, y=y, direction=direction, grid=grid)
-    (fx, fy, fd), _blocked = rover.execute(commands)
+    (fx, fy, fd), blocked = rover.execute(commands)
+    for bx, by, bd in blocked:
+        print(f"BLOCKED {bx} {by} {bd}")
     print(f"{fx} {fy} {fd}")

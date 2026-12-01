@@ -36,4 +36,6 @@ class Rover:
                 tx, ty = self.grid.wrap(self.x + dx, self.y + dy)
                 if self.grid.is_free(tx, ty):
                     self.x, self.y = tx, ty
+                else:
+                    blocked.append((tx, ty, self.direction))
         return (self.x, self.y, self.direction), blocked
