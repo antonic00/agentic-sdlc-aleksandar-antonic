@@ -187,3 +187,17 @@ def test_nav_be_002_2_s3_given_obstacle_at_y1_when_execute_frf_then_continues():
     # THEN blocked list is [(0, 1, "N")] and final state is (1, 0, "E")
     assert blocked == [(0, 1, "N")]
     assert final_state == (1, 0, "E")
+
+
+def test_terrain_be_001_2_s1_given_rover_at_north_edge_when_f_then_wraps_to_y0():
+    # GIVEN grid = Grid(width=10, height=10, obstacles=set())
+    #       rover = Rover(x=0, y=9, direction="N", grid=grid)
+    grid = Grid(width=10, height=10, obstacles=set())
+    rover = Rover(x=0, y=9, direction="N", grid=grid)
+
+    # WHEN rover.execute("F") is called
+    final_state, blocked = rover.execute("F")
+
+    # THEN the returned final state is (0, 0, "N") and blocked list is empty
+    assert final_state == (0, 0, "N")
+    assert blocked == []
