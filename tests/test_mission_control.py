@@ -636,6 +636,23 @@ def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_
     )
 
 
+def test_mc_be_002_1_s7_given_non_int_grid_line_when_parse_then_error(tmp_path):
+    # GIVEN a file whose first data group is the single line "a b"
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("a b\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message "grid line must be two positive integers,
+    #      got 'a b'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("grid line must be two positive integers, got 'a b'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_1_s6_given_empty_file_when_parse_then_group_count_error(tmp_path):
     # GIVEN a file whose every line is either blank or starts with '#',
     #       so stripping produces zero groups

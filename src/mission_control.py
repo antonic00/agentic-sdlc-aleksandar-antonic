@@ -27,8 +27,18 @@ def _parse(path: str):
     if len(groups) not in {3, 4}:
         raise ValidationError(f"expected 3 or 4 groups, got {len(groups)}")
 
-    width_str, height_str = groups[0].split()
-    width, height = int(width_str), int(height_str)
+    grid_line = groups[0]
+    _parts = grid_line.split()
+    if len(_parts) != 2:
+        raise ValidationError(
+            f"grid line must be two positive integers, got '{grid_line}'"
+        )
+    try:
+        width, height = int(_parts[0]), int(_parts[1])
+    except ValueError as err:
+        raise ValidationError(
+            f"grid line must be two positive integers, got '{grid_line}'"
+        ) from err
 
     if len(groups) == 4:
         # Four-group form: grid, obstacles, rover start, commands
