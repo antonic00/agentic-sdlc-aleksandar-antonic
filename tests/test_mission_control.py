@@ -544,6 +544,27 @@ def test_mc_story_002_s1_given_no_cli_arg_when_run_then_stderr_exit1():
     assert stderr_lines[0].startswith("Error:")
 
 
+def test_mc_story_002_s2_given_2group_file_when_cli_then_stderr_exit1(tmp_path):
+    # GIVEN an input file that contains only two non-comment, non-blank groups
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n")
+
+    # WHEN the simulator is run with that file
+    result = subprocess.run(  # nosec B603
+        [sys.executable, "src/mission_control.py", str(input_file)],
+        capture_output=True,
+        text=True,
+    )
+
+    # THEN stderr contains exactly one line matching "Error: <description>",
+    #      stdout is empty, and the process exits with code 1
+    assert result.returncode == 1
+    assert result.stdout == ""
+    stderr_lines = result.stderr.strip().splitlines()
+    assert len(stderr_lines) == 1
+    assert stderr_lines[0].startswith("Error:")
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
