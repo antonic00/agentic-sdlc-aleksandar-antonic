@@ -14,8 +14,14 @@ def _parse(path: str):
     with open(path) as f:
         raw = f.read()
 
-    # Strip comment lines, then split into groups separated by blank lines
-    stripped = "\n".join(line for line in raw.splitlines() if not line.startswith("#"))
+    # Strip comment lines and normalise whitespace-only lines to empty,
+    # then split into groups separated by blank lines
+    lines = []
+    for line in raw.splitlines():
+        if line.startswith("#"):
+            continue
+        lines.append("" if line.strip() == "" else line)
+    stripped = "\n".join(lines)
     groups = [g.strip() for g in stripped.split("\n\n") if g.strip()]
 
     width_str, height_str = groups[0].split()
