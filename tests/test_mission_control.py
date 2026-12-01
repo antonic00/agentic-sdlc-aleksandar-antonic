@@ -907,6 +907,24 @@ def test_mc_be_002_1_s14_given_non_int_obstacle_tokens_when_parse_then_error(
         mission_control._parse(str(input_file))
 
 
+def test_mc_be_002_1_s15_given_non_int_rover_coords_when_parse_then_error(tmp_path):
+    # GIVEN a three-group file with valid 10x10 grid and rover section
+    #       whose line is "a b N" (coordinate tokens that are not integers)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\na b N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "rover line must be two integers and a direction, got 'a b N'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("rover line must be two integers and a direction, got 'a b N'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"

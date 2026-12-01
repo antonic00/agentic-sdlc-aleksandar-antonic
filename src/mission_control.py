@@ -78,7 +78,14 @@ def _parse(path: str):
         raise ValidationError(
             f"rover line must be two integers and a direction, got '{rover_line}'"
         )
-    x, y, direction = int(rover_parts[0]), int(rover_parts[1]), rover_parts[2]
+    rover_line = " ".join(rover_parts)
+    try:
+        x, y = int(rover_parts[0]), int(rover_parts[1])
+    except ValueError as err:
+        raise ValidationError(
+            f"rover line must be two integers and a direction, got '{rover_line}'"
+        ) from err
+    direction = rover_parts[2]
     if direction not in {"N", "S", "E", "W"}:
         raise ValidationError(
             f"rover direction must be one of N, S, E, W, got '{direction}'"
