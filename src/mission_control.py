@@ -48,8 +48,12 @@ def _parse(path: str):
         # Four-group form: grid, obstacles, rover start, commands
         obstacles = set()
         for line in groups[1].splitlines():
-            ox, oy = line.split()
-            ox, oy = int(ox), int(oy)
+            obs_parts = line.split()
+            if len(obs_parts) != 2:
+                raise ValidationError(
+                    f"obstacle line must be two integers, got '{line}'"
+                )
+            ox, oy = int(obs_parts[0]), int(obs_parts[1])
             if not (0 <= ox < width and 0 <= oy < height):
                 raise ValidationError(
                     f"obstacle coordinate ({ox}, {oy}) is outside the grid "

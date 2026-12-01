@@ -636,6 +636,25 @@ def test_mc_story_002_s5_given_rover_on_obstacle_when_cli_then_exact_stderr(tmp_
     )
 
 
+def test_mc_be_002_1_s10_given_single_int_obstacle_line_when_parse_then_error(
+    tmp_path,
+):
+    # GIVEN a four-group file with valid 10x10 grid and obstacle section
+    #       whose first line is "2" (a single integer, not a coordinate pair)
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message "obstacle line must be two integers, got '2'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("obstacle line must be two integers, got '2'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_1_s9_given_zero_grid_dims_when_parse_then_error(tmp_path):
     # GIVEN a file whose first data group is the single line "0 0"
     import re
