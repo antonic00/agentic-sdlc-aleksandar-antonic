@@ -46,6 +46,28 @@ def test_mc_be_001_1_s2_given_3group_file_when_parse_then_empty_obstacles(tmp_pa
     assert commands == "FFRFF"
 
 
+def test_mc_be_001_1_s3_given_file_with_comments_when_parse_then_same_result(
+    tmp_path,
+):
+    # GIVEN a file with # comment lines interspersed among data lines
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text(
+        "# grid size\n10 10\n\n# rover start\n0 0 N\n\n# commands\nRRR\n"
+    )
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN same Grid, rover state, and commands as if comments were absent
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "RRR"
+
+
 def test_nav_story_001_s1_given_0_0_n_when_f_then_0_1_n(tmp_path, capsys):
     # GIVEN the rover starts at (0, 0) facing N on a 10x10 obstacle-free grid
     input_file = tmp_path / "mission.txt"
