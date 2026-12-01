@@ -45,6 +45,8 @@ def _parse(path: str):
         commands = groups[2].strip()
 
     x, y, direction = int(rover_parts[0]), int(rover_parts[1]), rover_parts[2]
+    if (x, y) in obstacles:
+        raise ValidationError(f"rover starting position ({x}, {y}) is an obstacle cell")
     for ch in commands:
         if ch not in {"F", "R", "L"}:
             raise ValidationError(f"unknown command character '{ch}' in command string")

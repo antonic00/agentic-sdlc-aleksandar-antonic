@@ -489,3 +489,16 @@ def test_mc_be_002_1_s3_given_unknown_cmd_char_when_parse_then_exact_msg(tmp_pat
 
     # THEN a validation error with the exact message naming the offending character
     assert str(exc_info.value) == "unknown command character 'X' in command string"
+
+
+def test_mc_be_002_1_s4_given_rover_on_obstacle_when_parse_then_exact_msg(tmp_path):
+    # GIVEN a four-group file: 10x10 grid, obstacle at (0,0), rover start (0,0,N)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0\n\n0 0 N\n\nFFFFF\n")
+
+    # WHEN the parser processes the file
+    with pytest.raises(ValidationError) as exc_info:
+        mission_control._parse(str(input_file))
+
+    # THEN a validation error with the exact message
+    assert str(exc_info.value) == "rover starting position (0, 0) is an obstacle cell"
