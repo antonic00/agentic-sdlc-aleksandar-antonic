@@ -1036,6 +1036,23 @@ def test_mc_be_002_1_s19_given_grid_group_two_lines_when_parse_then_error(tmp_pa
         mission_control._parse(str(input_file))
 
 
+def test_mc_be_002_1_s20_given_cmd_group_two_lines_when_parse_then_error(tmp_path):
+    # GIVEN a file with valid grid and rover groups and a command group containing
+    #       two lines "FF" and "RF" with no blank-line separator between them
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n0 0 N\n\nFF\nRF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message "command string must be a single line"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("command string must be a single line"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"

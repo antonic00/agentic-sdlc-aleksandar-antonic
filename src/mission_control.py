@@ -96,6 +96,8 @@ def _parse(path: str):
         )
     if (x, y) in obstacles:
         raise ValidationError(f"rover starting position ({x}, {y}) is an obstacle cell")
+    if "\n" in commands:
+        raise ValidationError("command string must be a single line")
     for ch in commands:
         if ch not in {"F", "R", "L"}:
             raise ValidationError(f"unknown command character '{ch}' in command string")
