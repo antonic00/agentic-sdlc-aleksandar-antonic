@@ -18,7 +18,7 @@ def _parse(path: str):
     # then split into groups separated by blank lines
     lines = []
     for line in raw.splitlines():
-        if line.startswith("#"):
+        if line.lstrip().startswith("#"):
             continue
         lines.append("" if line.strip() == "" else line)
     stripped = "\n".join(lines)

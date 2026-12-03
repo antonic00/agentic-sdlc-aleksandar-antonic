@@ -925,6 +925,25 @@ def test_mc_be_002_1_s15_given_non_int_rover_coords_when_parse_then_error(tmp_pa
         mission_control._parse(str(input_file))
 
 
+def test_mc_be_001_1_s6_given_indented_comment_when_parse_then_ignores_it(tmp_path):
+    # GIVEN a three-group file (10 10 / 0 0 N / FFRFF) with one line "  # note"
+    #       (two leading spaces before the #)
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("10 10\n\n  # note\n0 0 N\n\nFFRFF\n")
+
+    # WHEN the parser processes the file
+    grid, x, y, direction, commands = mission_control._parse(str(input_file))
+
+    # THEN same result as the plain three-group file without that comment line
+    assert grid.width == 10
+    assert grid.height == 10
+    assert grid.obstacles == set()
+    assert x == 0
+    assert y == 0
+    assert direction == "N"
+    assert commands == "FFRFF"
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
