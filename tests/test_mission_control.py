@@ -996,6 +996,28 @@ def test_mc_be_002_1_s17_given_path_is_dir_when_main_then_stderr_exit1(
     assert captured.out == ""
 
 
+def test_mc_be_002_1_s18_given_non_utf8_file_when_main_then_stderr_exit1(
+    tmp_path, capsys
+):
+    # GIVEN main() is called with a path to a file beginning with bytes \xff\xfe\xff
+    #       that cannot be decoded as UTF-8
+    binary_file = tmp_path / "binary.txt"
+    binary_file.write_bytes(b"\xff\xfe\xff")
+    path = str(binary_file)
+
+    # WHEN main() reads the file
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(path)
+
+    # THEN stderr contains exactly one line:
+    #      "Error: input file is not valid UTF-8: '<path>'",
+    #      stdout is empty, and the process exits with code 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert captured.err.strip() == f"Error: input file is not valid UTF-8: '{path}'"
+    assert captured.out == ""
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"

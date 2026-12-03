@@ -115,6 +115,9 @@ def main(path: str) -> None:
             file=sys.stderr,
         )
         sys.exit(1)
+    except UnicodeDecodeError:
+        print(f"Error: input file is not valid UTF-8: '{path}'", file=sys.stderr)
+        sys.exit(1)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
