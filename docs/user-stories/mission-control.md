@@ -344,6 +344,23 @@ Implement the parser in `src/mission_control.py`. It reads a UTF-8 plain-text fi
 
 ---
 
+#### SCENARIO 6: A comment line indented with leading spaces is ignored like any other comment
+
+**Scenario ID**: MC-BE-001.1-S6
+
+**GIVEN**
+* A three-group file identical to S2 (`10 10` / `0 0 N` / `FFRFF`) except that one line reads `  # note` (two leading spaces before the `#`)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* The returned `Grid` has `width=10`, `height=10`, and `obstacles=set()`
+* The returned rover starting state is `x=0`, `y=0`, `direction="N"`
+* The returned command string is `"FFRFF"`
+
+---
+
 ### MC-BE-001.2: Invoke the simulation and format the result for stdout
 **Parent:** MC-STORY-001
 **Architecture references:** §4.5 Output Format, §5.2 Mission Control component, §5.4 Interface Summary, §6.1 Runtime Scenario, ADR-003, R-5, A-3
@@ -857,6 +874,92 @@ Implement all structural validation checks inside the parser in `src/mission_con
 
 **THEN**
 * A validation error is raised with message `rover line must be two integers and a direction, got 'a b N'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 16: `open` raises PermissionError — handled in `main()` as one stderr line, empty stdout, exit 1
+
+**Scenario ID**: MC-BE-002.1-S16
+
+**GIVEN**
+* `main()` is called with a path `'restricted/mission.txt'`
+* `open('restricted/mission.txt')` raises `PermissionError` with `strerror` `'Permission denied'` (§8.1, §8.2)
+
+**WHEN**
+* `main()` attempts to open the file
+
+**THEN**
+* stderr contains exactly one line: `Error: cannot read input file 'restricted/mission.txt': Permission denied`
+* stdout is empty
+* The process exits with code `1`
+
+---
+
+#### SCENARIO 17: Path is a directory — handled in `main()` as one stderr line, empty stdout, exit 1
+
+**Scenario ID**: MC-BE-002.1-S17
+
+**GIVEN**
+* `main()` is called with a path `'some/directory'` that exists on the filesystem as a directory
+* `open('some/directory')` raises `IsADirectoryError` with `strerror` `'Is a directory'` (§8.1, §8.2)
+
+**WHEN**
+* `main()` attempts to open the file
+
+**THEN**
+* stderr contains exactly one line: `Error: cannot read input file 'some/directory': Is a directory`
+* stdout is empty
+* The process exits with code `1`
+
+---
+
+#### SCENARIO 18: File starts with bytes FF FE FF and is not valid UTF-8 — handled in `main()` as one stderr line, empty stdout, exit 1
+
+**Scenario ID**: MC-BE-002.1-S18
+
+**GIVEN**
+* `main()` is called with a path `'binary.txt'`
+* The file begins with bytes `\xff\xfe\xff` and cannot be decoded as UTF-8 (§4.4 Input File Format, §8.1, §8.2)
+
+**WHEN**
+* `main()` reads the file
+
+**THEN**
+* stderr contains exactly one line: `Error: input file is not valid UTF-8: 'binary.txt'`
+* stdout is empty
+* The process exits with code `1`
+
+---
+
+#### SCENARIO 19: First group spans two lines (missing separator) — grid line tokens joined into one error message
+
+**Scenario ID**: MC-BE-002.1-S19
+
+**GIVEN**
+* A file whose first group contains the two lines `5 5` and `2 2` with no blank-line separator between them, followed by a valid rover group and commands group (§4.4 Input File Format, §8.1)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `grid line must be two positive integers, got '5 5 2 2'`
+* No `Grid` or `Rover` is constructed
+
+---
+
+#### SCENARIO 20: Command group split over two lines — handled as one stderr line, empty stdout, exit 1
+
+**Scenario ID**: MC-BE-002.1-S20
+
+**GIVEN**
+* A file with valid grid and rover groups and a command group that contains two lines `FF` and `RF` with no blank-line separator between them (§4.4 Input File Format, §8.1, §8.2)
+
+**WHEN**
+* The parser processes the file
+
+**THEN**
+* A validation error is raised with message `command string must be a single line`
 * No `Grid` or `Rover` is constructed
 
 ---

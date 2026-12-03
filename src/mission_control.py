@@ -18,7 +18,7 @@ def _parse(path: str):
     # then split into groups separated by blank lines
     lines = []
     for line in raw.splitlines():
-        if line.startswith("#"):
+        if line.lstrip().startswith("#"):
             continue
         lines.append("" if line.strip() == "" else line)
     stripped = "\n".join(lines)
@@ -31,13 +31,13 @@ def _parse(path: str):
     _parts = grid_line.split()
     if len(_parts) != 2:
         raise ValidationError(
-            f"grid line must be two positive integers, got '{grid_line}'"
+            f"grid line must be two positive integers, got '{' '.join(_parts)}'"
         )
     try:
         width, height = int(_parts[0]), int(_parts[1])
     except ValueError as err:
         raise ValidationError(
-            f"grid line must be two positive integers, got '{grid_line}'"
+            f"grid line must be two positive integers, got '{' '.join(_parts)}'"
         ) from err
     if width <= 0 or height <= 0:
         raise ValidationError(
@@ -96,6 +96,8 @@ def _parse(path: str):
         )
     if (x, y) in obstacles:
         raise ValidationError(f"rover starting position ({x}, {y}) is an obstacle cell")
+    if "\n" in commands:
+        raise ValidationError("command string must be a single line")
     for ch in commands:
         if ch not in {"F", "R", "L"}:
             raise ValidationError(f"unknown command character '{ch}' in command string")
@@ -108,6 +110,15 @@ def main(path: str) -> None:
         grid, x, y, direction, commands = _parse(path)
     except FileNotFoundError:
         print(f"Error: input file not found: '{path}'", file=sys.stderr)
+        sys.exit(1)
+    except (PermissionError, IsADirectoryError) as exc:
+        print(
+            f"Error: cannot read input file '{path}': {exc.strerror}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    except UnicodeDecodeError:
+        print(f"Error: input file is not valid UTF-8: '{path}'", file=sys.stderr)
         sys.exit(1)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
