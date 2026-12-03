@@ -31,13 +31,13 @@ def _parse(path: str):
     _parts = grid_line.split()
     if len(_parts) != 2:
         raise ValidationError(
-            f"grid line must be two positive integers, got '{grid_line}'"
+            f"grid line must be two positive integers, got '{' '.join(_parts)}'"
         )
     try:
         width, height = int(_parts[0]), int(_parts[1])
     except ValueError as err:
         raise ValidationError(
-            f"grid line must be two positive integers, got '{grid_line}'"
+            f"grid line must be two positive integers, got '{' '.join(_parts)}'"
         ) from err
     if width <= 0 or height <= 0:
         raise ValidationError(

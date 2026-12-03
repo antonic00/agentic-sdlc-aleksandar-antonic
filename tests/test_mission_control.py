@@ -1018,6 +1018,24 @@ def test_mc_be_002_1_s18_given_non_utf8_file_when_main_then_stderr_exit1(
     assert captured.out == ""
 
 
+def test_mc_be_002_1_s19_given_grid_group_two_lines_when_parse_then_error(tmp_path):
+    # GIVEN a file whose first group contains two lines "5 5" and "2 2" with no
+    #       blank-line separator, followed by a valid rover group and commands group
+    import re
+
+    input_file = tmp_path / "mission.txt"
+    input_file.write_text("5 5\n2 2\n\n0 0 N\n\nFFF\n")
+
+    # WHEN the parser processes the file
+    # THEN a validation error with message
+    #      "grid line must be two positive integers, got '5 5 2 2'"
+    with pytest.raises(
+        ValidationError,
+        match=re.escape("grid line must be two positive integers, got '5 5 2 2'"),
+    ):
+        mission_control._parse(str(input_file))
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
