@@ -944,6 +944,35 @@ def test_mc_be_001_1_s6_given_indented_comment_when_parse_then_ignores_it(tmp_pa
     assert commands == "FFRFF"
 
 
+def test_mc_be_002_1_s16_given_permission_denied_when_main_then_stderr_exit1(
+    tmp_path, capsys, monkeypatch
+):
+    # GIVEN main() is called with a path 'restricted/mission.txt',
+    #       and open('restricted/mission.txt') raises PermissionError
+    path = "restricted/mission.txt"
+
+    def _mock_open(p, *args, **kwargs):
+        if str(p) == path:
+            raise PermissionError(13, "Permission denied")
+        raise FileNotFoundError
+
+    monkeypatch.setattr("builtins.open", _mock_open)
+
+    # WHEN main() attempts to open the file
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(path)
+
+    # THEN stderr contains exactly one line:
+    #      "Error: cannot read input file 'restricted/mission.txt': Permission denied",
+    #      stdout is empty, and the process exits with code 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert captured.err.strip() == (
+        "Error: cannot read input file 'restricted/mission.txt': Permission denied"
+    )
+    assert captured.out == ""
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"

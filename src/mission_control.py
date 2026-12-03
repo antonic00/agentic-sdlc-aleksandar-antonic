@@ -109,6 +109,12 @@ def main(path: str) -> None:
     except FileNotFoundError:
         print(f"Error: input file not found: '{path}'", file=sys.stderr)
         sys.exit(1)
+    except (PermissionError, IsADirectoryError) as exc:
+        print(
+            f"Error: cannot read input file '{path}': {exc.strerror}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     except ValidationError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
