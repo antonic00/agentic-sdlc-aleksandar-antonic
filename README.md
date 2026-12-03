@@ -156,7 +156,7 @@ to stdout.
 docker run --rm rover pytest tests/
 ```
 
-The suite collects 84 tests across five modules (`test_terrain.py`,
+The suite collects 90 tests across five modules (`test_terrain.py`,
 `test_navigation.py`, `test_mission_control.py`, `test_infra.py`,
 `test_smoke.py`). Every test name carries a Story/Scenario ID (e.g.
 `NAV-BE-001.1-S1`, `MC-STORY-002-S3`) and a GIVEN-WHEN-THEN comment block.
@@ -190,10 +190,10 @@ agents collaborated, each owning one SDLC phase:
 The agents are defined in [`.kiro/agents/`](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/tree/main/.kiro/agents).
 
 CI runs on pushes to `main`, `feature/**`, and `fix/**`, and on pull requests to
-`main`, when code, tests, the Dockerfile, `requirements.txt`, `examples/**`, or the
+`main`, when code, tests, the Dockerfile, `requirements.txt`, `examples/**`, `.dockerignore`, `.gitattributes`, or the
 workflow file change
 ([`.github/workflows/ci.yml`](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/blob/main/.github/workflows/ci.yml)):
-Docker build, 84 pytest tests, and two Docker smoke steps that assert on the exact
+Docker build, 90 pytest tests, and two Docker smoke steps that assert on the exact
 expected output. Documentation is deployed to GitHub Pages on every push to `main`
 ([`.github/workflows/docs-deploy.yml`](https://github.com/antonic00/agentic-sdlc-aleksandar-antonic/blob/main/.github/workflows/docs-deploy.yml)).
 
