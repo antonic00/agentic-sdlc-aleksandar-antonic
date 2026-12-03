@@ -973,6 +973,29 @@ def test_mc_be_002_1_s16_given_permission_denied_when_main_then_stderr_exit1(
     assert captured.out == ""
 
 
+def test_mc_be_002_1_s17_given_path_is_dir_when_main_then_stderr_exit1(
+    tmp_path, capsys
+):
+    # GIVEN main() is called with a path that exists as a directory
+    directory = tmp_path / "some" / "directory"
+    directory.mkdir(parents=True)
+    path = str(directory)
+
+    # WHEN main() attempts to open the file
+    with pytest.raises(SystemExit) as exc_info:
+        mission_control.main(path)
+
+    # THEN stderr contains exactly one line:
+    #      "Error: cannot read input file '<path>': Is a directory",
+    #      stdout is empty, and the process exits with code 1
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 1
+    assert captured.err.strip() == (
+        f"Error: cannot read input file '{path}': Is a directory"
+    )
+    assert captured.out == ""
+
+
 def test_mc_be_002_2_s2_given_valid_file_when_main_then_stdout_exit0(tmp_path, capsys):
     # GIVEN main() is called with a valid three-group file: 10x10 grid,
     #       rover at (0,0,N), commands "RRR"
